@@ -1,26 +1,68 @@
 ---
-title: "Lab X Assignment: Group 14"
-format: revealjs
-editor: visual
-author:
-  - name: Mireia Rivas Bermúdez - s263509
-  - name: Lukas Beržinis - s263503
-  - name: Amanda Espinas Novau - s263508
-  - name: Marta Taboada Ramírez - s263518
-  - name: Carla Ruedas - s251157
+title: "Multi-tissue proteomic adaptations to endurance exercise training"
+subtitle: "An analysis of MoTrPAC dataset"
+author: "Group 14"
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
 ---
 
-## Header
+## Introduction
 
-Content
+### Background
 
-## Bullets
+-   Endurance training induces molecular adaptations throughout the body
+-   Different tissues may respond through distinct molecular mechanisms
+-   Protein abundance and post-translational modifications provide complementary insights into these adaptations
 
-- Point 1
-- Point 2
+### Our project
 
-## Code
+-   Male and female adult rats
+-   Sedentary controls vs 8 weeks of endurance training
+-   Seven tissues
+-   Three molecular layers:
+    -   Global proteomics
+    -   Phosphoproteomics
+    -   Acetylproteomics
+    
+### Research question
 
-```{r}
-1 + 1
-```
+How does endurance training affect protein abundance and post-translational modifications across different tissues?
+
+## Materials & Methods
+
+## Results- Global Proteomics
+
+## Results- Cross-tissue proteomic response
+
+:::: {.columns}
+
+::: {.column width="50%"}
+
+![](../results/global_proteomics/tissue_specific_plot.png)
+
+:::
+
+::: {.column width="50%"}
+
+![](../results/global_proteomics/direction_plot.png)
+
+:::
+
+::::
+
+- **93.8%** of significant proteins were significant in only one tissue
+- White adipose tissue and heart showed the highest numbers of tissue-specific responses
+- **77.5%** of shared proteins showed different directions of effect across tissues
+  
+## Results- Phosphoproteomics
+
+
+## Results- Acetylproteomics
+
+
+## Discussion
+
+
+## Conclusion

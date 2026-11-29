@@ -297,4 +297,3 @@ tissue_count_plot <- tissue_count_summary |>
   )
 
 print(tissue_count_plot)
-
