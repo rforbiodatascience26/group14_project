@@ -27,8 +27,8 @@ acetyl_8weeks <- acetyl_aug |>
     tmt_plex = factor(tmt_plex)
   )
 
-## Linear model per site: abundance ~ condition + sex + tmt_plex (TMT batch).
-## Values are log2 ratios, so the condition coefficient is the log2FC.
+# Linear model per site: abundance ~ condition + sex + tmt_plex (TMT batch).
+# Values are log2 ratios, so the condition coefficient is the log2FC.
 diff_acetyl_calc <- function(data) {
   data |>
     group_by(acetylsite_id) |>
@@ -65,7 +65,7 @@ diff_acetyl_calc <- function(data) {
     select(acetylsite_id, log2fc, p_value, padj)
 }
 
-## Differential analysis per tissue
+# Differential analysis per tissue
 diff_results_all <- acetyl_8weeks |>
   group_by(tissue) |>
   group_modify(function(data, key) {
@@ -75,11 +75,11 @@ diff_results_all <- acetyl_8weeks |>
 
 write_tsv(diff_results_all, here(out_dir, "differential_acetyl_results.tsv"))
 
-## Significant sites
+# Significant sites
 significant_acetyl <- diff_results_all |>
   filter(!is.na(padj), padj < 0.05)
 
-## Map significant sites to their proteins
+# Map significant sites to their proteins
 site_annotation <- acetyl_8weeks |>
   distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
 
@@ -91,7 +91,7 @@ write_tsv(
   here(out_dir, "significant_acetyl_proteins.tsv")
 )
 
-## Number of significant sites and proteins per tissue
+# Number of significant sites and proteins per tissue
 significant_summary <- significant_proteins |>
   group_by(tissue) |>
   summarise(
@@ -106,20 +106,33 @@ significant_summary
 
 write_tsv(significant_summary, here(out_dir, "significant_summary.tsv"))
 
-## Volcano plots
+# Volcano plots
+volcano_data <- diff_results_all |>
+  # NA sites dropped
+  filter(!is.na(padj)) |>
+  mutate(
+    direction = case_when(
+      padj < 0.05 & log2fc > 0 ~ "Up",
+      padj < 0.05 & log2fc < 0 ~ "Down",
+      .default = "Not significant"
+    )
+  )
+
 volcano_plot <- ggplot(
-  diff_results_all,
-  aes(x = log2fc, y = -log10(padj), color = padj < 0.05)
+  volcano_data,
+  aes(x = log2fc, y = -log10(padj), color = direction)
 ) +
   geom_point(alpha = 0.6) +
   facet_wrap(~tissue) +
-  scale_color_manual(values = c("FALSE" = "grey", "TRUE" = "red")) +
+  scale_color_manual(
+    values = c("Up" = "red", "Down" = "blue", "Not significant" = "grey")
+  ) +
   theme_bw() +
   labs(
     title = "Differential acetylproteomics",
     x = "log2FC (Training vs Control)",
     y = "-log10(FDR)",
-    color = "Significant"
+    color = "Acetylation"
   )
 
 ggsave(
@@ -127,7 +140,7 @@ ggsave(
   width = 12, height = 8, dpi = 300
 )
 
-## Significant sites per tissue
+# Significant sites per tissue
 plot_significant <- ggplot(
   significant_summary,
   aes(x = tissue, y = significant_sites)
@@ -146,7 +159,7 @@ ggsave(
   width = 8, height = 6, dpi = 300
 )
 
-## Shared vs tissue-specific proteins
+# Shared vs tissue-specific proteins
 shared_proteins <- significant_proteins |>
   filter(!is.na(protein_id)) |>
   distinct(tissue, protein_id, gene_symbol) |>
