@@ -1,0 +1,243 @@
+---
+title: "04_pathway_annotation"
+format: html
+---
+
+# 1. Setup
+
+## 1.1 Load packages
+
+```{r}
+library(tidyverse)
+library(here)
+library(gprofiler2)
+```
+
+# 2. Load differential analysis results
+
+```{r}
+differential_results <- read.delim(
+  here(
+    "results",
+    "pathways_analysis",
+    "03_differential_analysis",
+    "differential_results.tsv"
+  ),
+  stringsAsFactors = FALSE
+)
+
+glimpse(differential_results)
+```
+
+# 3. Inspect protein identifiers
+
+```{r}
+unique_ids <- unique(
+  differential_results$protein_id
+)
+
+cat(
+  "Total unique protein IDs:",
+  length(unique_ids),
+  "\n"
+)
+
+head(unique_ids, 20)
+```
+
+## 3.1 Identify protein identifier types
+
+Protein identifiers are classified according to their prefixes to assess the types of identifiers present in the dataset.
+
+```{r}
+id_types <- tibble(
+  protein_id = unique_ids
+) %>%
+  mutate(
+    id_type = case_when(
+      str_detect(protein_id, "^NP_") ~ "RefSeq protein",
+      str_detect(protein_id, "^ENSRNOT") ~ "Ensembl transcript",
+      str_detect(protein_id, "^ENSRNOP") ~ "Ensembl protein",
+      str_detect(protein_id, "^ENSRNOG") ~ "Ensembl gene",
+      TRUE ~ "Other"
+    )
+  )
+
+print(
+  id_types %>%
+    count(id_type)
+)
+```
+
+# 4. Map protein identifiers to gene identifiers
+
+Protein identifiers are converted into Ensembl gene identifiers using g:Profiler. The organism is specified as *Rattus norvegicus*.
+
+```{r}
+mapping <- gprofiler2::gconvert(
+  query = unique_ids,
+  organism = "rnorvegicus",
+  target = "ENSG",
+  filter_na = FALSE
+)
+
+glimpse(mapping)
+
+head(mapping)
+```
+
+# 5. Prepare annotation table
+
+The mapping results are reorganized into an annotation table containing the original protein identifier, gene identifier, gene name, description and mapping namespace.
+
+```{r}
+protein_annotation <- mapping %>%
+  select(
+    input,
+    target,
+    name,
+    description,
+    namespace
+  ) %>%
+  rename(
+    protein_id = input,
+    gene_id = target,
+    gene_name = name,
+    gene_description = description,
+    mapping_namespace = namespace
+  ) %>%
+  distinct(
+    protein_id,
+    .keep_all = TRUE
+  )
+
+glimpse(protein_annotation)
+```
+
+# 6. Evaluate mapping success
+
+```{r}
+mapping_summary <- tibble(
+  protein_id = unique_ids
+) %>%
+  left_join(
+    protein_annotation,
+    by = "protein_id"
+  ) %>%
+  summarise(
+    total_ids = n(),
+    mapped_ids = sum(!is.na(gene_id)),
+    unmapped_ids = sum(is.na(gene_id)),
+    mapping_percentage = 100 * mapped_ids / total_ids
+  )
+
+print(mapping_summary)
+```
+
+# 7. Merge annotation with differential results
+
+The annotation table is merged with the differential analysis results to associate each protein with its corresponding gene identifier and annotation information.
+
+```{r}
+annotated_results <- differential_results %>%
+  left_join(
+    protein_annotation,
+    by = "protein_id"
+  )
+
+glimpse(annotated_results)
+```
+
+## 7.1 Evaluate mapping success per tissue
+
+```{r}
+annotation_summary <- annotated_results %>%
+  group_by(tissue) %>%
+  summarise(
+    total_proteins = n(),
+    mapped_proteins = sum(!is.na(gene_id)),
+    unmapped_proteins = sum(is.na(gene_id)),
+    mapping_percentage = 100 * mapped_proteins / total_proteins,
+    .groups = "drop"
+  )
+
+print(annotation_summary)
+```
+
+# 8. Create output directory
+
+```{r}
+output_dir <- here(
+  "results",
+  "pathways_analysis",
+  "04_pathway_annotation"
+)
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+```
+
+# 9. Save annotation results
+
+## 9.1 Save protein annotation
+
+```{r}
+write.table(
+  protein_annotation,
+  file = file.path(
+    output_dir,
+    "protein_annotation.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE,
+  quote = FALSE
+)
+```
+
+## 9.2 Save annotated differential results
+
+```{r}
+write.table(
+  annotated_results,
+  file = file.path(
+    output_dir,
+    "annotated_differential_results.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE,
+  quote = FALSE
+)
+```
+
+## 9.3 Save annotation summary
+
+```{r}
+write.table(
+  annotation_summary,
+  file = file.path(
+    output_dir,
+    "annotation_summary.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE,
+  quote = FALSE
+)
+```
+
+## 9.4 Save identifier types
+
+```{r}
+write.table(
+  id_types,
+  file = file.path(
+    output_dir,
+    "identifier_types.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE,
+  quote = FALSE
+)
+```

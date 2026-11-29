@@ -1,0 +1,489 @@
+---
+title: "03_differential_analysis"
+format: html
+---
+
+# 1. Setup
+
+## 1.1 Load packages
+
+```{r}
+library(tidyverse)
+library(here)
+library(limma)
+```
+
+# 2. Load prepared proteomics data
+
+```{r}
+proteomics_aug <- readRDS(
+  here(
+    "data",
+    "pathways_analysis",
+    "processed",
+    "normalized_proteomics_prepared.rds"
+  )
+)
+
+if (is.list(proteomics_aug)) {
+  proteomics_aug <- bind_rows(
+    proteomics_aug,
+    .id = "tissue"
+  )
+}
+```
+
+# 3. Select experimental conditions and timepoint
+
+Only Control and Training samples at 8 weeks are retained. Condition and sex are converted into factors for the subsequent statistical analysis.
+
+```{r}
+proteomics_aug <- proteomics_aug %>%
+  filter(
+    condition %in% c("Control", "Training"),
+    study_group_timepoint %in% c(
+      "Control - 8 weeks",
+      "Training - 8 weeks"
+    )
+  ) %>%
+  mutate(
+    condition = factor(
+      condition,
+      levels = c("Control", "Training")
+    ),
+    sex = factor(sex)
+  )
+```
+
+# 4. Check experimental design
+
+## 4.1 Sample distribution by tissue, condition and sex
+
+```{r}
+design_summary <- proteomics_aug %>%
+  distinct(
+    tissue,
+    vial_ID,
+    condition,
+    sex
+  ) %>%
+  count(
+    tissue,
+    condition,
+    sex
+  )
+
+print(design_summary)
+```
+
+## 4.2 Sample distribution by tissue and condition
+
+```{r}
+sample_summary <- proteomics_aug %>%
+  distinct(
+    tissue,
+    vial_ID,
+    condition
+  ) %>%
+  count(
+    tissue,
+    condition
+  )
+
+print(sample_summary)
+```
+
+## 4.3 Check sample metadata consistency
+
+Each vial is checked to ensure it has only one condition and one sex assignment within each tissue.
+
+```{r}
+sample_metadata <- proteomics_aug %>%
+  distinct(
+    tissue,
+    vial_ID,
+    condition,
+    sex
+  )
+
+metadata_check <- sample_metadata %>%
+  group_by(
+    tissue,
+    vial_ID
+  ) %>%
+  summarise(
+    n_condition = n_distinct(condition),
+    n_sex = n_distinct(sex),
+    .groups = "drop"
+  ) %>%
+  filter(
+    n_condition > 1 | n_sex > 1
+  )
+
+if (nrow(metadata_check) > 0) {
+  stop(
+    "Some vial_IDs have inconsistent condition or sex assignments."
+  )
+}
+```
+
+## 4.4 Check duplicate protein measurements
+
+```{r}
+duplicate_check <- proteomics_aug %>%
+  count(
+    tissue,
+    protein_id,
+    vial_ID
+  ) %>%
+  filter(
+    n > 1
+  )
+
+if (nrow(duplicate_check) > 0) {
+  stop(
+    "Duplicate protein measurements detected per sample. ",
+    "Resolve duplicates before running differential analysis."
+  )
+}
+```
+
+# 5. Filter proteins based on missing values
+
+Proteins are retained if they have at least 70% detection in each experimental condition within each tissue. This filtering step reduces the influence of proteins with excessive missing values.
+
+```{r}
+protein_filter <- proteomics_aug %>%
+  group_by(
+    tissue,
+    protein_id,
+    condition
+  ) %>%
+  summarise(
+    n_samples = n_distinct(vial_ID),
+    n_observed = sum(!is.na(abundance)),
+    detection_rate = n_observed / n_samples,
+    .groups = "drop"
+  ) %>%
+  group_by(
+    tissue,
+    protein_id
+  ) %>%
+  summarise(
+    min_detection_rate = min(detection_rate),
+    .groups = "drop"
+  ) %>%
+  filter(
+    min_detection_rate >= 0.70
+  )
+
+proteomics_filtered <- proteomics_aug %>%
+  semi_join(
+    protein_filter,
+    by = c("tissue", "protein_id")
+  )
+```
+
+# 6. Check retained proteins
+
+```{r}
+protein_summary <- proteomics_filtered %>%
+  distinct(
+    tissue,
+    protein_id
+  ) %>%
+  count(
+    tissue,
+    name = "proteins_retained"
+  )
+
+print(protein_summary)
+```
+
+# 7. Differential analysis using limma
+
+A differential analysis is performed independently for each tissue using limma. The Training condition is compared with Control at 8 weeks. Sex is included as a covariate when more than one sex is present in the tissue.
+
+## 7.1 Define differential analysis function
+
+```{r}
+analyse_tissue <- function(data) {
+
+  # Prepare sample metadata
+
+  sample_info <- data %>%
+    distinct(
+      vial_ID,
+      condition,
+      sex
+    ) %>%
+    arrange(vial_ID)
+
+  # Check sample metadata consistency
+
+  if (nrow(sample_info) != n_distinct(data$vial_ID)) {
+    stop("Sample metadata is not unique within tissue.")
+  }
+
+  sample_info <- sample_info %>%
+    mutate(
+      condition = factor(
+        condition,
+        levels = c("Control", "Training")
+      ),
+      sex = droplevels(factor(sex))
+    )
+
+  # Create protein abundance matrix
+
+  abundance_wide <- data %>%
+    select(
+      protein_id,
+      vial_ID,
+      abundance
+    ) %>%
+    pivot_wider(
+      names_from = vial_ID,
+      values_from = abundance
+    )
+
+  abundance_matrix <- abundance_wide %>%
+    column_to_rownames("protein_id") %>%
+    as.matrix()
+
+  # Reorder matrix columns to match sample metadata
+
+  abundance_matrix <- abundance_matrix[
+    ,
+    sample_info$vial_ID,
+    drop = FALSE
+  ]
+
+  # Define design matrix
+
+  if (n_distinct(sample_info$sex) > 1) {
+
+    design <- model.matrix(
+      ~ condition + sex,
+      data = sample_info
+    )
+
+  } else {
+
+    design <- model.matrix(
+      ~ condition,
+      data = sample_info
+    )
+
+  }
+
+  # Check design matrix rank
+
+  if (qr(design)$rank < ncol(design)) {
+    stop(
+      "Design matrix is not full rank. ",
+      "Condition and covariates may be confounded."
+    )
+  }
+
+  # Check coefficient of interest
+
+  if (!"conditionTraining" %in% colnames(design)) {
+    stop("Training coefficient not found in design matrix.")
+  }
+
+  # Fit limma model
+
+  fit <- limma::lmFit(
+    abundance_matrix,
+    design
+  )
+
+  fit <- limma::eBayes(
+    fit,
+    robust = TRUE
+  )
+
+  # Extract differential analysis results
+
+  results <- limma::topTable(
+    fit,
+    coef = "conditionTraining",
+    number = Inf,
+    sort.by = "none"
+  )
+
+  results <- results %>%
+    rownames_to_column("protein_id") %>%
+    rename(
+      logFC = logFC,
+      p_value = P.Value,
+      FDR = adj.P.Val,
+      t = t,
+      B = B
+    )
+
+  results
+
+}
+```
+
+# 8. Run differential analysis independently for each tissue
+
+```{r}
+differential_results <- proteomics_filtered %>%
+  group_by(tissue) %>%
+  group_modify(
+    ~ analyse_tissue(.x)
+  ) %>%
+  ungroup() %>%
+  arrange(
+    tissue,
+    FDR
+  )
+
+print(differential_results)
+```
+
+# 9. Summarise differential analysis
+
+The number of tested proteins, significant proteins, upregulated proteins and downregulated proteins are summarized for each tissue using an FDR threshold of 0.05.
+
+```{r}
+differential_summary <- differential_results %>%
+  group_by(tissue) %>%
+  summarise(
+    proteins_tested = n(),
+    significant_proteins = sum(
+      FDR < 0.05,
+      na.rm = TRUE
+    ),
+    upregulated = sum(
+      FDR < 0.05 & logFC > 0,
+      na.rm = TRUE
+    ),
+    downregulated = sum(
+      FDR < 0.05 & logFC < 0,
+      na.rm = TRUE
+    ),
+    .groups = "drop"
+  )
+
+print(differential_summary)
+```
+
+# 10. Create volcano plots
+
+```{r}
+volcano_plots <- differential_results %>%
+  mutate(
+    significance = case_when(
+      FDR < 0.05 & logFC > 0 ~ "Upregulated",
+      FDR < 0.05 & logFC < 0 ~ "Downregulated",
+      TRUE ~ "Not significant"
+    ),
+    neg_log10_FDR = -log10(
+      pmax(FDR, 1e-300)
+    )
+  ) %>%
+  ggplot(
+    aes(
+      x = logFC,
+      y = neg_log10_FDR,
+      colour = significance
+    )
+  ) +
+  geom_point(
+    alpha = 0.6,
+    size = 1
+  ) +
+  geom_hline(
+    yintercept = -log10(0.05),
+    linetype = "dashed"
+  ) +
+  facet_wrap(
+    ~ tissue,
+    scales = "free"
+  ) +
+  labs(
+    title = "Differential protein abundance after training",
+    subtitle = "Training vs Control at 8 weeks",
+    x = "Log fold change",
+    y = "-log10(FDR)",
+    colour = "Significance"
+  ) +
+  theme_bw()
+
+volcano_plots
+```
+
+# 11. Create output directory
+
+```{r}
+output_dir <- here(
+  "results",
+  "pathways_analysis",
+  "03_differential_analysis"
+)
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+```
+
+# 12. Save differential analysis results
+
+## 12.1 Save complete differential analysis results
+
+```{r}
+write.table(
+  differential_results,
+  file = file.path(
+    output_dir,
+    "differential_results.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE
+)
+```
+
+## 12.2 Save differential analysis summary
+
+```{r}
+write.table(
+  differential_summary,
+  file = file.path(
+    output_dir,
+    "differential_summary.tsv"
+  ),
+  sep = "\t",
+  row.names = FALSE
+)
+```
+
+## 12.3 Save results by tissue
+
+```{r}
+differential_results %>%
+  group_split(tissue) %>%
+  walk2(
+    differential_results %>%
+      distinct(tissue) %>%
+      pull(tissue),
+    ~ write.table(
+      .x,
+      file = file.path(
+        output_dir,
+        paste0(
+          "differential_",
+          .y,
+          ".tsv"
+        )
+      ),
+      sep = "\t",
+      row.names = FALSE
+    )
+  )
+```

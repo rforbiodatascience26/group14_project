@@ -1,0 +1,240 @@
+---
+title: "02_exploratory_analysis"
+format: html
+---
+
+# 1. Setup
+
+## 1.1 Load packages
+
+```{r}
+library("tidyverse")
+library("here")
+```
+
+# 2. Load data
+
+The prepared normalized proteomic datasets from the seven tissues are loaded. The datasets are combined into a single data frame, with a tissue identifier added to distinguish observations from each tissue.
+
+```{r}
+proteomics_aug <- readRDS(
+  here(
+    "data",
+    "05_pathways_analysis",
+    "processed",
+    "normalized_proteomics_prepared.rds"
+  )
+)
+
+proteomics_aug <- bind_rows(
+  proteomics_aug,
+  .id = "tissue"
+)
+
+glimpse(proteomics_aug)
+```
+
+# 3. Create output directory
+
+```{r}
+output_dir <- here(
+  "results",
+  "05_pathways_analysis",
+  "02_exploratory_analysis"
+)
+
+dir.create(
+  output_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+```
+
+# 4. Summary of protein abundance
+
+## 4.1 Summary of protein abundance per tissue
+
+The mean, median and standard deviation of normalized protein abundance are calculated for each tissue.
+
+```{r}
+abundance_summary <- proteomics_aug |>
+  group_by(tissue) |>
+  summarise(
+    mean_abundance = mean(abundance, na.rm = TRUE),
+    median_abundance = median(abundance, na.rm = TRUE),
+    sd_abundance = sd(abundance, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+abundance_summary
+```
+
+## 4.2 Summary of protein abundance per tissue and experimental group
+
+```{r}
+abundance_group_summary <- proteomics_aug |>
+  group_by(
+    tissue,
+    study_group_timepoint
+  ) |>
+  summarise(
+    mean_abundance = mean(abundance, na.rm = TRUE),
+    median_abundance = median(abundance, na.rm = TRUE),
+    sd_abundance = sd(abundance, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+abundance_group_summary
+```
+
+# 5. Missing values by experimental group
+
+Missing protein abundance values are quantified for each tissue and experimental group to assess data completeness and potential differences in missingness between groups.
+
+```{r}
+missing_plot_data <- proteomics_aug |>
+  group_by(
+    tissue,
+    study_group_timepoint
+  ) |>
+  summarise(
+    n_values = n(),
+    n_missing = sum(is.na(abundance)),
+    .groups = "drop"
+  ) |>
+  mutate(
+    missing_percent = n_missing / n_values * 100
+  )
+
+missing_plot_data
+```
+
+## 5.1 Missing values plot
+
+```{r}
+p1 <- ggplot(
+  missing_plot_data,
+  aes(
+    x = study_group_timepoint,
+    y = missing_percent
+  )
+) +
+  geom_col() +
+  facet_wrap(
+    ~ tissue
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    )
+  ) +
+  labs(
+    title = "Missing protein abundance values",
+    x = "Experimental group",
+    y = "Missing values (%)"
+  )
+
+p1
+```
+
+# 6. Number of proteins detected per tissue
+
+The number of proteins with non-missing abundance values is calculated for each tissue to assess proteomic coverage across tissues.
+
+```{r}
+protein_counts <- proteomics_aug |>
+  filter(
+    !is.na(abundance)
+  ) |>
+  distinct(
+    tissue,
+    protein_id
+  ) |>
+  group_by(
+    tissue
+  ) |>
+  summarise(
+    n_proteins = n(),
+    .groups = "drop"
+  )
+
+protein_counts
+```
+
+## 6.1 Protein count plot
+
+```{r}
+p2 <- ggplot(
+  protein_counts,
+  aes(
+    x = reorder(tissue, n_proteins),
+    y = n_proteins
+  )
+) +
+  geom_col() +
+  coord_flip() +
+  theme_bw() +
+  labs(
+    title = "Number of detected proteins per tissue",
+    x = "Tissue",
+    y = "Number of proteins"
+  )
+
+p2
+```
+
+# 7. Save exploratory analysis results
+
+## 7.1 Save abundance summary
+
+```{r}
+write_tsv(
+  abundance_summary,
+  file.path(
+    output_dir,
+    "abundance_summary.tsv"
+  )
+)
+```
+
+## 7.2 Save abundance summary by group
+
+```{r}
+write_tsv(
+  abundance_group_summary,
+  file.path(
+    output_dir,
+    "abundance_group_summary.tsv"
+  )
+)
+```
+
+## 7.3 Save missing values
+
+```{r}
+write_tsv(
+  missing_plot_data,
+  file.path(
+    output_dir,
+    "missing_values_by_group.tsv"
+  )
+)
+```
+
+## 7.4 Save protein counts
+
+```{r}
+write_tsv(
+  protein_counts,
+  file.path(
+    output_dir,
+    "protein_counts.tsv"
+  )
+)
+```
+
+## 7.5 Visualizations
+
+All exploratory plots are displayed directly within this Quarto report. They are not exported as separate PNG files, as they are primarily intended for exploratory analysis and quality control.
