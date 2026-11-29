@@ -1,0 +1,15 @@
+tissue	study_group_timepoint	n_values	n_missing	missing_percent
+cortex	Control - 8 weeks	136236	7625	5.596905370093073
+cortex	Training - 8 weeks	136236	7620	5.593235268211045
+gastrocnemius	Control - 8 weeks	61780	5175	8.37649724830042
+gastrocnemius	Training - 8 weeks	67958	5881	8.65387445186733
+heart	Control - 8 weeks	90288	6804	7.535885167464115
+heart	Training - 8 weeks	90288	6807	7.539207868155237
+kidney	Control - 8 weeks	119496	6176	5.168373836781147
+kidney	Training - 8 weeks	119496	6163	5.157494811541809
+liver	Control - 8 weeks	103368	7181	6.94702422413126
+liver	Training - 8 weeks	103368	7180	6.946056806748703
+lung	Control - 8 weeks	132180	6456	4.884248751702224
+lung	Training - 8 weeks	132180	6456	4.884248751702224
+white_adipose	Control - 8 weeks	121788	7588	6.230498899727395
+white_adipose	Training - 8 weeks	121788	7576	6.220645712221237

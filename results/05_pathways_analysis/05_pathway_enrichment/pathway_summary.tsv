@@ -1,0 +1,14 @@
+tissue	significant_pathways	analysis
+cortex	3	ORA
+gastrocnemius	51	ORA
+heart	10	ORA
+kidney	12	ORA
+liver	15	ORA
+white_adipose	6	ORA
+cortex	120	Ordered enrichment
+gastrocnemius	45	Ordered enrichment
+heart	4	Ordered enrichment
+kidney	154	Ordered enrichment
+liver	21	Ordered enrichment
+lung	126	Ordered enrichment
+white_adipose	181	Ordered enrichment
