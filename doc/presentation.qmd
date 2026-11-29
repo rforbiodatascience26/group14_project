@@ -32,20 +32,29 @@ How does endurance training affect protein abundance and post-translational modi
 
 ## Materials & Methods
 
-- Dataset: Endurance training in young adult rats (https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
+- **Dataset**: Endurance training in young adult rats (https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
 
-- Experimental conditions: Control (8 weeks) vs Training (8 weeks)
+- Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
 
-- Workflow: 
-  - Load of data (raw proteomics counts)
-  - Clean data (select variables to work)
-  - Augment data (add variables control / training)
-  - Description of data (overview of samples and quality of data)
-  - Analysis of clean data (differential analysis and comparison of tissues)
-  
-- Metadata:
+- Workflow:
+
+  - Load data
+    - raw proteomics counts
+    - metadata raw
+    - Metadata\_ Dict
+  - Clean data and metadata
+    - Filter samples to work with
+    - Clean counts data
+    - Determine confounding variables (Sex, Batch)
+    - Reduced metadata with samples and variables of interest
+  - Data analysis:
+    - **Global proteomics analysis:** Differences in protein expression between condition across tissues
+    - **Phosphoproteomics analysis:** Differences in protein phosphorilation profiles between conditions across tissues.
+    - **Acetylproteomics analysis:** Differences in acetylation profiles between conditions across tissues.
 
 ## Results- Global Proteomics
+
+Tandem Mass
 
 ## Results- Pathways Analysis
 
@@ -77,8 +86,8 @@ How does endurance training affect protein abundance and post-translational modi
 :::
 :::::
 
-- Significant changes in protein phosphorylation are detected across all studied tissues. 
-- The highest number of significant phosphosites is found in White Adipose, followed by Heart and Liver. 
+- Significant changes in protein phosphorylation are detected across all studied tissues.
+- The highest number of significant phosphosites is found in White Adipose, followed by Heart and Liver.
 
 ## Results- Acetylproteomics
 
