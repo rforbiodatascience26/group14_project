@@ -1,0 +1,15 @@
+source	term_id	term_name	n_tissues	tissues
+REAC	REAC:R-RNO-1430728	Metabolism	3	gastrocnemius, kidney, liver
+GO:BP	GO:0019752	carboxylic acid metabolic process	3	gastrocnemius, heart, kidney
+GO:BP	GO:0006082	organic acid metabolic process	3	gastrocnemius, heart, kidney
+GO:BP	GO:0043436	oxoacid metabolic process	3	gastrocnemius, heart, kidney
+GO:BP	GO:0044281	small molecule metabolic process	3	gastrocnemius, heart, kidney
+GO:MF	GO:0003824	catalytic activity	2	gastrocnemius, kidney
+GO:CC	GO:0005576	extracellular region	2	heart, white_adipose
+GO:CC	GO:0005740	mitochondrial envelope	2	gastrocnemius, liver
+GO:CC	GO:0005743	mitochondrial inner membrane	2	gastrocnemius, liver
+GO:CC	GO:0031966	mitochondrial membrane	2	gastrocnemius, liver
+GO:CC	GO:0098798	mitochondrial protein-containing complex	2	gastrocnemius, liver
+GO:CC	GO:0005739	mitochondrion	2	gastrocnemius, liver
+GO:BP	GO:0032787	monocarboxylic acid metabolic process	2	heart, kidney
+GO:CC	GO:0019866	organelle inner membrane	2	gastrocnemius, liver

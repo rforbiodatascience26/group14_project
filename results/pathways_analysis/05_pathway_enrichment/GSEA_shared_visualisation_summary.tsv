@@ -1,0 +1,117 @@
+source	term_id	term_name	n_tissues	tissues
+REAC	REAC:R-RNO-450408	AUF1 (hnRNP D0) binds and destabilizes mRNA	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-1169410	Antimicrobial mechanism of IFN-stimulated genes	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-390471	Association of TriC/CCT with target proteins during biosynthesis	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371568	Attenuation phase	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371556	Cellular response to heat stress	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-8953897	Cellular responses to stimuli	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-2262752	Cellular responses to stress	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-1280215	Cytokine Signaling in Immune system	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-168928	DDX58/IFIH1-mediated induction of interferon-alpha/beta	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-8863795	Downregulation of ERBB2 signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9652282	Drug-mediated inhibition of ERBB2 signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-8939211	ESR-mediated signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9009391	Extra-nuclear estrogen signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371511	HSF1 activation	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371571	HSF1-dependent transactivation	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371497	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-913531	Interferon Signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-8978934	Metabolism of cofactors	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-202131	Metabolism of nitric oxide: NOS3 activation and regulation	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-5661231	Metallothioneins bind metals	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9841251	Mitochondrial unfolded protein response (UPRmt)	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-6798695	Neutrophil degranulation	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9833482	PKR-mediated signaling	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9706574	RHOBTB GTPase Cycle	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-9013418	RHOBTB2 GTPase cycle	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-5213460	RIPK1-mediated regulated necrosis	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-3371453	Regulation of HSF1-mediated heat shock response	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-450531	Regulation of mRNA stability by proteins that bind AU-rich elements	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-5675482	Regulation of necroptotic cell death	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-5660526	Response to metal ions	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-399954	Sema3A PAK dependent Axon repulsion	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-373755	Semaphorin interactions	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-1227986	Signaling by ERBB2	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-1474151	Tetrahydrobiopterin (BH4) synthesis, recycling, salvage and regulation	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-5218920	VEGFR2 mediated vascular permeability	4	cortex, kidney, lung, white_adipose
+REAC	REAC:R-RNO-203615	eNOS activation	4	cortex, kidney, lung, white_adipose
+GO:MF	GO:0044183	protein folding chaperone	4	cortex, kidney, lung, white_adipose
+GO:MF	GO:0140662	ATP-dependent protein folding chaperone	3	cortex, lung, white_adipose
+REAC	REAC:R-RNO-174577	Activation of C3 and C5	3	cortex, kidney, lung
+REAC	REAC:R-RNO-390466	Chaperonin-mediated protein folding	3	cortex, kidney, white_adipose
+REAC	REAC:R-RNO-6814122	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	3	cortex, kidney, white_adipose
+REAC	REAC:R-RNO-9018519	Estrogen-dependent gene expression	3	cortex, kidney, white_adipose
+REAC	REAC:R-RNO-140877	Formation of Fibrin Clot (Clotting Cascade)	3	cortex, kidney, lung
+REAC	REAC:R-RNO-354194	GRB2:SOS provides linkage to MAPK signaling for Integrins	3	cortex, lung, white_adipose
+REAC	REAC:R-RNO-5368287	Mitochondrial translation	3	gastrocnemius, kidney, white_adipose
+REAC	REAC:R-RNO-5389840	Mitochondrial translation elongation	3	gastrocnemius, kidney, white_adipose
+REAC	REAC:R-RNO-5419276	Mitochondrial translation termination	3	gastrocnemius, kidney, white_adipose
+REAC	REAC:R-RNO-8956319	Nucleotide catabolism	3	cortex, kidney, lung
+REAC	REAC:R-RNO-8956321	Nucleotide salvage	3	cortex, kidney, lung
+REAC	REAC:R-RNO-391251	Protein folding	3	cortex, kidney, white_adipose
+REAC	REAC:R-RNO-73621	Pyrimidine catabolism	3	cortex, kidney, lung
+REAC	REAC:R-RNO-73614	Pyrimidine salvage	3	cortex, kidney, lung
+REAC	REAC:R-RNO-72731	Recycling of eIF2:GDP	3	kidney, lung, white_adipose
+REAC	REAC:R-RNO-5218859	Regulated Necrosis	3	cortex, kidney, lung
+REAC	REAC:R-RNO-9006931	Signaling by Nuclear Receptors	3	cortex, lung, white_adipose
+REAC	REAC:R-RNO-1614635	Sulfur amino acid metabolism	3	cortex, lung, white_adipose
+REAC	REAC:R-RNO-8852276	The role of GTSE1 in G2/M progression after G2 checkpoint	3	cortex, kidney, lung
+REAC	REAC:R-RNO-8854518	AURKA Activation by TPX2	2	cortex, kidney
+REAC	REAC:R-RNO-389599	Alpha-oxidation of phytanate	2	kidney, white_adipose
+REAC	REAC:R-RNO-140179	Amine Oxidase reactions	2	kidney, white_adipose
+REAC	REAC:R-RNO-422475	Axon guidance	2	lung, white_adipose
+REAC	REAC:R-RNO-141333	Biogenic amines are oxidatively deaminated to aldehydes by MAOA and MAOB	2	kidney, white_adipose
+REAC	REAC:R-RNO-211859	Biological oxidations	2	kidney, lung
+REAC	REAC:R-RNO-446353	Cell-extracellular matrix interactions	2	cortex, kidney
+REAC	REAC:R-RNO-9840373	Cellular response to mitochondrial stress	2	kidney, white_adipose
+REAC	REAC:R-RNO-140875	Common Pathway of Fibrin Clot Formation	2	cortex, lung
+REAC	REAC:R-RNO-6799198	Complex I biogenesis	2	gastrocnemius, white_adipose
+REAC	REAC:R-RNO-1614603	Cysteine formation from homocysteine	2	cortex, lung
+REAC	REAC:R-RNO-1614558	Degradation of cysteine and homocysteine	2	lung, white_adipose
+REAC	REAC:R-RNO-379398	Enzymatic degradation of Dopamine by monoamine oxidase	2	lung, white_adipose
+REAC	REAC:R-RNO-6803529	FGFR2 alternative splicing	2	kidney, white_adipose
+REAC	REAC:R-RNO-75105	Fatty acyl-CoA biosynthesis	2	kidney, white_adipose
+REAC	REAC:R-RNO-70171	Glycolysis	2	kidney, lung
+REAC	REAC:R-RNO-8963896	HDL assembly	2	cortex, lung
+REAC	REAC:R-RNO-163754	Insulin effects increased synthesis of Xylulose-5-Phosphate	2	cortex, white_adipose
+REAC	REAC:R-RNO-354192	Integrin signaling	2	cortex, lung
+REAC	REAC:R-RNO-140837	Intrinsic Pathway of Fibrin Clot Formation	2	kidney, lung
+REAC	REAC:R-RNO-380259	Loss of Nlp from mitotic centrosomes	2	cortex, kidney
+REAC	REAC:R-RNO-380284	Loss of proteins required for interphase microtubule organization from the centrosome	2	cortex, kidney
+REAC	REAC:R-RNO-156581	Methylation	2	cortex, lung
+REAC	REAC:R-RNO-8949215	Mitochondrial calcium ion transport	2	cortex, white_adipose
+REAC	REAC:R-RNO-9837999	Mitochondrial protein degradation	2	gastrocnemius, white_adipose
+REAC	REAC:R-RNO-1268020	Mitochondrial protein import	2	kidney, white_adipose
+REAC	REAC:R-RNO-3301854	Nuclear Pore Complex (NPC) Disassembly	2	kidney, white_adipose
+REAC	REAC:R-RNO-9753281	Paracetamol ADME	2	cortex, kidney
+REAC	REAC:R-RNO-390918	Peroxisomal lipid metabolism	2	kidney, liver
+REAC	REAC:R-RNO-9033241	Peroxisomal protein import	2	kidney, liver
+REAC	REAC:R-RNO-8963898	Plasma lipoprotein assembly	2	cortex, lung
+REAC	REAC:R-RNO-8949664	Processing of SMDT1	2	cortex, white_adipose
+REAC	REAC:R-RNO-5357801	Programmed Cell Death	2	kidney, white_adipose
+REAC	REAC:R-RNO-9609507	Protein localization	2	kidney, liver
+REAC	REAC:R-RNO-8853659	RET signaling	2	cortex, lung
+REAC	REAC:R-RNO-9696273	RND1 GTPase cycle	2	lung, white_adipose
+REAC	REAC:R-RNO-170822	Regulation of Glucokinase by Glucokinase Regulatory Protein	2	kidney, white_adipose
+REAC	REAC:R-RNO-5686938	Regulation of TLR by endogenous ligand	2	cortex, lung
+REAC	REAC:R-RNO-611105	Respiratory electron transport	2	gastrocnemius, white_adipose
+REAC	REAC:R-RNO-4615885	SUMOylation of DNA replication proteins	2	kidney, white_adipose
+REAC	REAC:R-RNO-4570464	SUMOylation of RNA binding proteins	2	kidney, white_adipose
+REAC	REAC:R-RNO-4085377	SUMOylation of SUMOylation proteins	2	kidney, white_adipose
+REAC	REAC:R-RNO-3232142	SUMOylation of ubiquitinylation proteins	2	kidney, white_adipose
+REAC	REAC:R-RNO-1483213	Synthesis of PE	2	cortex, lung
+REAC	REAC:R-RNO-75876	Synthesis of very long-chain fatty acyl-CoAs	2	kidney, white_adipose
+REAC	REAC:R-RNO-9839389	TGFBR3 regulates TGF-beta signaling	2	kidney, white_adipose
+REAC	REAC:R-RNO-9856649	Transcriptional and post-translational regulation of MITF-M expression and activity	2	cortex, white_adipose
+REAC	REAC:R-RNO-166020	Transfer of LPS from LBP carrier to CD14	2	lung, white_adipose
+REAC	REAC:R-RNO-72766	Translation	2	gastrocnemius, white_adipose
+REAC	REAC:R-RNO-72202	Transport of Mature Transcript to Cytoplasm	2	kidney, white_adipose
+REAC	REAC:R-RNO-159236	Transport of Mature mRNA derived from an Intron-Containing Transcript	2	kidney, white_adipose
+REAC	REAC:R-RNO-159230	Transport of the SLBP Dependant Mature mRNA	2	kidney, white_adipose
+REAC	REAC:R-RNO-159227	Transport of the SLBP independent Mature mRNA	2	kidney, white_adipose
+GO:CC	GO:0005740	mitochondrial envelope	2	gastrocnemius, liver
+GO:CC	GO:0005743	mitochondrial inner membrane	2	gastrocnemius, liver
+GO:CC	GO:0098798	mitochondrial protein-containing complex	2	gastrocnemius, liver
+GO:CC	GO:0005739	mitochondrion	2	gastrocnemius, liver
+GO:CC	GO:0019866	organelle inner membrane	2	gastrocnemius, liver
+REAC	REAC:R-RNO-372708	p130Cas linkage to MAPK signaling for integrins	2	cortex, lung
