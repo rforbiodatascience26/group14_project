@@ -1,6 +1,6 @@
 # Pathway enrichment and heatmaps of significant acetylation sites
 
-bioc_packages <- c("ReactomePA", "org.Rn.eg.db")
+bioc_packages <- c("ReactomePA", "org.Rn.eg.db", "qvalue")
 bioc_missing <- bioc_packages[
   !sapply(bioc_packages, requireNamespace, quietly = TRUE)
 ]
