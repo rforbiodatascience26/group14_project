@@ -33,7 +33,7 @@ if (!exists("significant_proteins")) {
 
 if (!exists("acetyl_8weeks")) {
   acetyl_8weeks <- read_tsv(
-    here("data", "03_dat_acetyl_aug.tsv"),
+    here("data", "04_dat_acetyl_corrected.tsv"),
     col_types = cols(vial_label = col_character())
   ) |>
     filter(
@@ -81,9 +81,17 @@ for (t in unique(significant_proteins$tissue)) {
 }
 
 # Heatmaps of the 50 most significant sites per tissue
+# Annotation rows: experimental group and TMT plex (batch)
 sample_groups <- acetyl_8weeks |>
-  distinct(vial_label, study_group_timepoint) |>
+  distinct(vial_label, Group = study_group_timepoint, Plex = tmt_plex) |>
   column_to_rownames("vial_label")
+
+batch_levels <- sort(unique(sample_groups$Plex))
+batch_colors <- list(
+  Plex = setNames(
+    gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
+  )
+)
 
 for (t in unique(significant_proteins$tissue)) {
   top_sites <- significant_proteins |>
@@ -110,6 +118,8 @@ for (t in unique(significant_proteins$tissue)) {
   pheatmap(
     t(scale(t(m))),
     annotation_col = sample_groups[colnames(m), , drop = FALSE],
+    annotation_colors = batch_colors,
+    annotation_names_col = FALSE, # names already shown as legend titles
     cluster_rows = TRUE,
     cluster_cols = TRUE,
     show_rownames = FALSE,

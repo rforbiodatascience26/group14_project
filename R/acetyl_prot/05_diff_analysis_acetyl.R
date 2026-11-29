@@ -3,10 +3,10 @@
 library(tidyverse)
 library(here)
 
-# Reuse the table from 02 if it is already in the session
-if (!exists("acetyl_aug")) {
-  acetyl_aug <- read_tsv(
-    here("data", "03_dat_acetyl_aug.tsv"),
+# Reuse the table from 04 if it is already in the session
+if (!exists("acetyl_corrected")) {
+  acetyl_corrected <- read_tsv(
+    here("data", "04_dat_acetyl_corrected.tsv"),
     col_types = cols(vial_label = col_character())
   )
 }
@@ -14,7 +14,7 @@ if (!exists("acetyl_aug")) {
 out_dir <- "results/acetylproteomics"
 dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 
-acetyl_8weeks <- acetyl_aug |>
+acetyl_8weeks <- acetyl_corrected |>
   filter(
     study_group_timepoint %in% c("Control - 8 weeks", "Training - 8 weeks")
   ) |>

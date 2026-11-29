@@ -1,4 +1,4 @@
-# Explore acetylproteomics data
+# Explore acetylproteomics data, then correct the TMT plex (batch) effect
 
 library(tidyverse)
 library(here)
@@ -20,8 +20,8 @@ tissues <- unique(acetyl_aug$tissue)
 # Site x sample matrix for one tissue;
 # sites detected in >= min_detected of samples,
 # remaining NAs imputed with the site's median
-site_matrix <- function(tissue_name, min_detected = 0.70) {
-  m <- acetyl_aug |>
+site_matrix <- function(data, tissue_name, min_detected = 0.70) {
+  m <- data |>
     filter(tissue == tissue_name) |>
     select(acetylsite_id, vial_label, acetylsite_abundance) |>
     pivot_wider(names_from = vial_label, values_from = acetylsite_abundance) |>
@@ -98,71 +98,98 @@ ggsave(
   width = 12, height = 8, dpi = 300
 )
 
-# 4. Sample correlation with hierarchical clustering
+# 4. Sample structure: correlation heatmaps (with clustering) and PCA
+
+# Annotation rows: experimental group and TMT plex (batch)
 sample_groups <- acetyl_aug |>
-  distinct(vial_label, study_group_timepoint) |>
+  distinct(vial_label, Group = study_group_timepoint, Plex = tmt_plex) |>
   column_to_rownames("vial_label")
 
-for (tissue_name in tissues) {
-  m <- site_matrix(tissue_name)
-
-  pheatmap(
-    cor(m, method = "pearson"),
-    annotation_col = sample_groups,
-    show_rownames = FALSE,
-    show_colnames = FALSE,
-    main = paste("Sample correlation -", tissue_name),
-    filename = here(
-      out_dir, str_c(
-        "correlation_", str_replace_all(tissue_name, " ", "_"), ".png"
-      )
-    ),
-    width = 9,
-    height = 8
+# Greys for plex, so it doesn't clash with the default Group colours
+batch_levels <- sort(unique(sample_groups$Plex))
+batch_colors <- list(
+  Plex = setNames(
+    gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
   )
-}
+)
 
-# 5. PCA
-run_tissue_pca <- function(tissue_name) {
-  pca_result <- prcomp(
-    t(site_matrix(tissue_name)),
-    center = TRUE, scale. = TRUE
-  )
-  variance <- summary(pca_result)$importance[2, ] * 100
+# Correlation heatmap and PCA per tissue; `label` goes into titles and
+# file names so the plots before and after batch correction sit side by side
+plot_sample_structure <- function(data, label = "") {
+  suffix <- if (label == "") "" else str_c("_", label)
+  title_suffix <- if (label == "") "" else str_c(" (", label, ")")
 
-  pca_result$x |>
-    as.data.frame() |>
-    rownames_to_column("vial_label") |>
-    left_join(
-      acetyl_aug |> distinct(vial_label, training_group, study_group_timepoint),
-      by = "vial_label"
-    ) |>
-    ggplot(
-      aes(
-        x = PC1, y = PC2, color = study_group_timepoint, shape = training_group
-      )
-    ) +
-    geom_point(size = 3) +
-    # 95% normal-theory ellipse per group
-    stat_ellipse(aes(group = study_group_timepoint), level = 0.95) +
-    theme_bw() +
-    labs(
-      title = paste("PCA -", tissue_name),
-      x = paste0("PC1 (", round(variance[1], 1), "%)"),
-      y = paste0("PC2 (", round(variance[2], 1), "%)"),
-      color = "Group",
-      shape = "Training"
+  for (tissue_name in tissues) {
+    m <- site_matrix(data, tissue_name)
+    file_tissue <- str_replace_all(tissue_name, " ", "_")
+
+    pheatmap(
+      cor(m, method = "pearson"),
+      annotation_col = sample_groups,
+      annotation_colors = batch_colors,
+      annotation_names_col = FALSE, # names already shown as legend titles
+      show_rownames = FALSE,
+      show_colnames = FALSE,
+      main = str_c("Sample correlation - ", tissue_name, title_suffix),
+      filename = here(
+        out_dir, str_c("correlation_", file_tissue, suffix, ".png")
+      ),
+      width = 9,
+      height = 8
     )
+
+    pca_result <- prcomp(t(m), center = TRUE, scale. = TRUE)
+    variance <- summary(pca_result)$importance[2, ] * 100
+
+    p_pca <- pca_result$x |>
+      as.data.frame() |>
+      rownames_to_column("vial_label") |>
+      left_join(
+        data |> distinct(vial_label, training_group, study_group_timepoint),
+        by = "vial_label"
+      ) |>
+      ggplot(
+        aes(
+          x = PC1, y = PC2,
+          color = study_group_timepoint, shape = training_group
+        )
+      ) +
+      geom_point(size = 3) +
+      # 95% normal-theory ellipse per group
+      stat_ellipse(aes(group = study_group_timepoint), level = 0.95) +
+      theme_bw() +
+      labs(
+        title = str_c("PCA - ", tissue_name, title_suffix),
+        x = paste0("PC1 (", round(variance[1], 1), "%)"),
+        y = paste0("PC2 (", round(variance[2], 1), "%)"),
+        color = "Group",
+        shape = "Training"
+      )
+
+    ggsave(
+      here(out_dir, str_c("pca_", file_tissue, suffix, ".png")),
+      p_pca,
+      width = 8, height = 6, dpi = 300
+    )
+  }
 }
 
-for (tissue_name in tissues) {
-  ggsave(
-    here(
-      out_dir, str_c("pca_", str_replace_all(tissue_name, " ", "_"), ".png")
-    ),
-    run_tissue_pca(tissue_name),
-    width = 8,
-    height = 6,
-    dpi = 300
-  )
-}
+# Before correction: samples cluster by TMT plex
+plot_sample_structure(acetyl_aug)
+
+# 5. Batch correction
+# Centre each site within each plex. Every plex holds 2 animals of every group,
+# so this removes the batch shift without removing the training effect.
+# The plex term in the differential model (05) absorbs exactly this shift.
+acetyl_corrected <- acetyl_aug |>
+  group_by(tissue, acetylsite_id, tmt_plex) |>
+  mutate(
+    acetylsite_abundance = acetylsite_abundance -
+      mean(acetylsite_abundance, na.rm = TRUE)
+  ) |>
+  ungroup()
+
+# After correction: plex clustering should be gone
+plot_sample_structure(acetyl_corrected, label = "batch-corrected")
+
+write_tsv(acetyl_corrected, here("data", "04_dat_acetyl_corrected.tsv"))
