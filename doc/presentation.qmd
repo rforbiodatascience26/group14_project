@@ -18,7 +18,7 @@ format:
 
 ### Our project
 
-- Male and female adult rats
+- Male and female adult rats (6 months)
 - Sedentary controls vs 8 weeks of endurance training
 - Seven tissues
 - Three molecular layers:
@@ -36,6 +36,8 @@ How does endurance training affect protein abundance and post-translational modi
 
 - Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
 
+---
+
 - Workflow:
 
   - Load data
@@ -47,6 +49,9 @@ How does endurance training affect protein abundance and post-translational modi
     - Clean counts data
     - Determine confounding variables (Sex, Batch)
     - Reduced metadata with samples and variables of interest
+
+  ---
+
   - Data analysis:
     - **Global proteomics analysis:** Differences in protein expression between condition across tissues
     - **Phosphoproteomics analysis:** Differences in protein phosphorilation profiles between conditions across tissues.
@@ -54,7 +59,16 @@ How does endurance training affect protein abundance and post-translational modi
 
 ## Results- Global Proteomics
 
-Tandem Mass
+- Experimental results of Untargeted TMT-Labeled LC-MS/MS
+
+```{r}
+#| echo: FALSE
+#| out-width: "75%"
+#| fig-align: "center"
+library(here)
+knitr::include_graphics(here("doc/TMT_prot.png"))
+
+```
 
 ## Results- Pathways Analysis
 
