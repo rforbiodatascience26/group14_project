@@ -58,11 +58,22 @@ diff_acetyl_calc <- function(data) {
         unname(mat[idx[1], c("Estimate", "Pr(>|t|)")])
       }),
       log2fc = map_dbl(coefs, 1),
-      p_value = map_dbl(coefs, 2)
+      p_value = map_dbl(coefs, 2),
+      # F-test per model term: drop the term, compare with the full model
+      term_p = map(
+        model,
+        possibly(
+          function(fit) {
+            tests <- drop1(fit, test = "F")[-1, ]
+            tibble(term = rownames(tests), term_p_value = tests[["Pr(>F)"]])
+          },
+          otherwise = NULL
+        )
+      )
     ) |>
     ungroup() |>
     mutate(padj = p.adjust(p_value, method = "BH")) |>
-    dplyr::select(acetylsite_id, log2fc, p_value, padj)
+    dplyr::select(acetylsite_id, log2fc, p_value, padj, term_p)
 }
 
 # Differential analysis per tissue
@@ -73,7 +84,55 @@ diff_results_all <- acetyl_8weeks |>
   }) |>
   ungroup()
 
+# Significance of each model term (Training, Sex, Batch), BH per tissue and term
+term_results <- diff_results_all |>
+  dplyr::select(tissue, acetylsite_id, term_p) |>
+  unnest(term_p) |>
+  filter(!is.na(term_p_value)) |>
+  mutate(
+    term = case_when(
+      term == "condition" ~ "Training",
+      term == "sex" ~ "Sex",
+      term == "tmt_plex" ~ "Batch"
+    )
+  ) |>
+  group_by(tissue, term) |>
+  mutate(term_padj = p.adjust(term_p_value, method = "BH")) |>
+  ungroup()
+
+diff_results_all <- diff_results_all |>
+  dplyr::select(-term_p)
+
 write_tsv(diff_results_all, here(out_dir, "differential_acetyl_results.tsv"))
+write_tsv(term_results, here(out_dir, "model_term_results.tsv"))
+
+# Share of tested sites where each model term is significant (FDR < 0.05)
+term_summary <- term_results |>
+  group_by(tissue, term) |>
+  summarise(
+    significant_percent = mean(term_padj < 0.05) * 100,
+    .groups = "drop"
+  )
+
+plot_terms <- ggplot(
+  term_summary,
+  aes(x = tissue, y = significant_percent, fill = term)
+) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  theme_bw() +
+  labs(
+    title = "Model term significance per tissue",
+    subtitle = "abundance ~ training + sex + batch; F-test per term",
+    x = "Tissue",
+    y = "Sites with term FDR < 0.05 (%)",
+    fill = "Term"
+  )
+
+ggsave(
+  here(out_dir, "model_term_significance.png"), plot_terms,
+  width = 8, height = 6, dpi = 300
+)
 
 # Significant sites
 significant_acetyl <- diff_results_all |>
