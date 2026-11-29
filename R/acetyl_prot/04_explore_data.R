@@ -100,9 +100,14 @@ ggsave(
 
 # 4. Sample structure: correlation heatmaps (with clustering) and PCA
 
-# Annotation rows: experimental group and TMT plex (batch)
+# Annotation rows: experimental group, sex and TMT plex (batch)
 sample_groups <- acetyl_aug |>
-  distinct(vial_label, Group = study_group_timepoint, Batch = tmt_plex) |>
+  distinct(
+    vial_label,
+    Group = study_group_timepoint,
+    Sex = sex,
+    Batch = tmt_plex
+  ) |>
   column_to_rownames("vial_label")
 
 # Greys for batch, so it doesn't clash with the default Group colours
@@ -112,6 +117,8 @@ batch_colors <- list(
     gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
   )
 )
+# Brown/purple, so sex doesn't clash with the Group or Batch colours
+sex_colors <- list(Sex = c(female = "#8C510A", male = "#542788"))
 
 # Correlation heatmap and PCA per tissue; `label` goes into titles and
 # file names so the plots before and after batch correction sit side by side
@@ -126,7 +133,7 @@ plot_sample_structure <- function(data, label = "") {
     pheatmap(
       cor(m, method = "pearson"),
       annotation_col = sample_groups,
-      annotation_colors = batch_colors,
+      annotation_colors = c(batch_colors, sex_colors),
       annotation_names_col = FALSE, # names already shown as legend titles
       show_rownames = FALSE,
       show_colnames = FALSE,
@@ -145,13 +152,13 @@ plot_sample_structure <- function(data, label = "") {
       as.data.frame() |>
       rownames_to_column("vial_label") |>
       left_join(
-        data |> distinct(vial_label, training_group, study_group_timepoint),
+        data |> distinct(vial_label, sex, study_group_timepoint),
         by = "vial_label"
       ) |>
       ggplot(
         aes(
           x = PC1, y = PC2,
-          color = study_group_timepoint, shape = training_group
+          color = study_group_timepoint, shape = sex
         )
       ) +
       geom_point(size = 3) +
@@ -163,7 +170,7 @@ plot_sample_structure <- function(data, label = "") {
         x = paste0("PC1 (", round(variance[1], 1), "%)"),
         y = paste0("PC2 (", round(variance[2], 1), "%)"),
         color = "Group",
-        shape = "Training"
+        shape = "Sex"
       )
 
     ggsave(

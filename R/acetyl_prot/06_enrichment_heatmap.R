@@ -82,9 +82,14 @@ for (t in unique(significant_proteins$tissue)) {
 }
 
 # Heatmaps of the 50 most significant sites per tissue
-# Annotation rows: experimental group and TMT plex (batch)
+# Annotation rows: experimental group, sex and TMT plex (batch)
 sample_groups <- acetyl_8weeks |>
-  distinct(vial_label, Group = study_group_timepoint, Batch = tmt_plex) |>
+  distinct(
+    vial_label,
+    Group = study_group_timepoint,
+    Sex = as.character(sex),
+    Batch = tmt_plex
+  ) |>
   column_to_rownames("vial_label")
 
 batch_levels <- sort(unique(sample_groups$Batch))
@@ -93,6 +98,8 @@ batch_colors <- list(
     gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
   )
 )
+# Brown/purple, so sex doesn't clash with the Group or Batch colours
+sex_colors <- list(Sex = c(female = "#8C510A", male = "#542788"))
 
 for (t in unique(significant_proteins$tissue)) {
   top_sites <- significant_proteins |>
@@ -119,7 +126,7 @@ for (t in unique(significant_proteins$tissue)) {
   pheatmap(
     t(scale(t(m))),
     annotation_col = sample_groups[colnames(m), , drop = FALSE],
-    annotation_colors = batch_colors,
+    annotation_colors = c(batch_colors, sex_colors),
     annotation_names_col = FALSE, # names already shown as legend titles
     cluster_rows = TRUE,
     cluster_cols = TRUE,
