@@ -62,7 +62,7 @@ diff_acetyl_calc <- function(data) {
     ) |>
     ungroup() |>
     mutate(padj = p.adjust(p_value, method = "BH")) |>
-    select(acetylsite_id, log2fc, p_value, padj)
+    dplyr::select(acetylsite_id, log2fc, p_value, padj)
 }
 
 # Differential analysis per tissue

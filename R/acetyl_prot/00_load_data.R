@@ -62,7 +62,7 @@ if (file.exists(loaded_path)) {
       col_select = c(viallabel, registration___sex, study_group_timepoint)
     ) |>
       mutate(sex = if_else(registration___sex == "1", "female", "male")) |>
-      select(vial_label = viallabel, sex, study_group_timepoint)
+      dplyr::select(vial_label = viallabel, sex, study_group_timepoint)
   } else {
     if (!file.exists(pheno_path)) {
       download.file(pheno_url, pheno_path, mode = "wb")
@@ -81,14 +81,14 @@ if (file.exists(loaded_path)) {
           group == "8w" ~ "Training - 8 weeks"
         )
       ) |>
-      select(vial_label = viallabel, sex, study_group_timepoint)
+      dplyr::select(vial_label = viallabel, sex, study_group_timepoint)
   }
 
   # TMT plex (batch) per sample, from the vial metadata
   batch <- metadata |>
     bind_rows(.id = "tissue") |>
     mutate(vial_label = as.character(vial_label)) |>
-    select(tissue, vial_label, tmt_plex)
+    dplyr::select(tissue, vial_label, tmt_plex)
 
   acetyl_loaded <- acetyl_loaded |>
     left_join(phenotype_selected, by = "vial_label") |>

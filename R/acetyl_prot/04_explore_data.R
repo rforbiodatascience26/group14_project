@@ -23,7 +23,7 @@ tissues <- unique(acetyl_aug$tissue)
 site_matrix <- function(data, tissue_name, min_detected = 0.70) {
   m <- data |>
     filter(tissue == tissue_name) |>
-    select(acetylsite_id, vial_label, acetylsite_abundance) |>
+    dplyr::select(acetylsite_id, vial_label, acetylsite_abundance) |>
     pivot_wider(names_from = vial_label, values_from = acetylsite_abundance) |>
     column_to_rownames("acetylsite_id") |>
     as.matrix()
@@ -102,13 +102,13 @@ ggsave(
 
 # Annotation rows: experimental group and TMT plex (batch)
 sample_groups <- acetyl_aug |>
-  distinct(vial_label, Group = study_group_timepoint, Plex = tmt_plex) |>
+  distinct(vial_label, Group = study_group_timepoint, Batch = tmt_plex) |>
   column_to_rownames("vial_label")
 
-# Greys for plex, so it doesn't clash with the default Group colours
-batch_levels <- sort(unique(sample_groups$Plex))
+# Greys for batch, so it doesn't clash with the default Group colours
+batch_levels <- sort(unique(sample_groups$Batch))
 batch_colors <- list(
-  Plex = setNames(
+  Batch = setNames(
     gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
   )
 )

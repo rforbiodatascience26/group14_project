@@ -17,8 +17,6 @@ library(pheatmap)
 library(tidyverse)
 library(here)
 
-# org.Rn.eg.db + AnnotationDbi's select() masks dplyr's;
-select <- dplyr::select
 
 res_dir <- "results/acetylproteomics"
 enrich_dir <- "results/acetylproteomics/enrichment"
@@ -86,12 +84,12 @@ for (t in unique(significant_proteins$tissue)) {
 # Heatmaps of the 50 most significant sites per tissue
 # Annotation rows: experimental group and TMT plex (batch)
 sample_groups <- acetyl_8weeks |>
-  distinct(vial_label, Group = study_group_timepoint, Plex = tmt_plex) |>
+  distinct(vial_label, Group = study_group_timepoint, Batch = tmt_plex) |>
   column_to_rownames("vial_label")
 
-batch_levels <- sort(unique(sample_groups$Plex))
+batch_levels <- sort(unique(sample_groups$Batch))
 batch_colors <- list(
-  Plex = setNames(
+  Batch = setNames(
     gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
   )
 )
@@ -104,7 +102,7 @@ for (t in unique(significant_proteins$tissue)) {
 
   m <- acetyl_8weeks |>
     filter(tissue == t, acetylsite_id %in% top_sites) |>
-    select(acetylsite_id, vial_label, acetylsite_abundance) |>
+    dplyr::select(acetylsite_id, vial_label, acetylsite_abundance) |>
     pivot_wider(names_from = vial_label, values_from = acetylsite_abundance) |>
     column_to_rownames("acetylsite_id") |>
     as.matrix()
