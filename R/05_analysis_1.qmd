@@ -1,20 +1,26 @@
-# Analysis 1: overview of training response across tissues
+---
+title: "05 - Analysis 1: Training response across tissues"
+format: html
+---
 
+## Load libraries
 
-# Load libraries
-
+```{r}
 library("tidyverse")
+library("here")
+```
 
+## Load augmented data
 
-# Load augmented data
-
+```{r}
 proteomics_aug <- read_tsv(
-  "data/03_dat_aug.tsv"
+  here("data/03_dat_aug.tsv")
 )
+```
 
+## Select 8 week groups
 
-# Select 8 week groups
-
+```{r}
 proteomics_8weeks <- proteomics_aug |>
   filter(
     study_group_timepoint %in% c(
@@ -22,10 +28,11 @@ proteomics_8weeks <- proteomics_aug |>
       "Training - 8 weeks"
     )
   )
+```
 
+## Check sample numbers
 
-# Check sample numbers
-
+```{r}
 proteomics_8weeks |>
   distinct(
     tissue,
@@ -40,10 +47,11 @@ proteomics_8weeks |>
     n_samples = n(),
     .groups = "drop"
   )
+```
 
+## Calculate mean protein abundance
 
-# Calculate mean protein abundance
-
+```{r}
 protein_means <- proteomics_8weeks |>
   group_by(
     tissue,
@@ -58,33 +66,37 @@ protein_means <- proteomics_8weeks |>
     ),
     .groups = "drop"
   )
+```
 
+## Inspect protein means
 
-# Inspect protein means
-
+```{r}
 glimpse(protein_means)
+```
 
+## Compare control and training
 
-# Compare control and training
-
+```{r}
 protein_changes <- protein_means |>
   pivot_wider(
     names_from = study_group_timepoint,
     values_from = mean_abundance
   )
+```
 
+## Calculate training effect
 
-# Calculate training effect
-
+```{r}
 protein_changes <- protein_changes |>
   mutate(
     training_effect =
       `Training - 8 weeks` - `Control - 8 weeks`
   )
+```
 
+## Check missing effects
 
-# Check missing effects
-
+```{r}
 protein_changes |>
   summarise(
     n_proteins = n(),
@@ -92,18 +104,20 @@ protein_changes |>
       is.na(training_effect)
     )
   )
+```
 
+## Remove proteins where the effect cannot be calculated
 
-# Remove proteins where the effect cannot be calculated
-
+```{r}
 protein_changes_complete <- protein_changes |>
   drop_na(
     training_effect
   )
+```
 
+## Summarise training response by tissue
 
-# Summarise training response by tissue
-
+```{r}
 tissue_overview <- protein_changes_complete |>
   group_by(
     tissue
@@ -117,10 +131,11 @@ tissue_overview <- protein_changes_complete |>
   )
 
 tissue_overview
+```
 
+## Plot training effect across tissues
 
-# Plot training effect across tissues
-
+```{r}
 tissue_overview |>
   ggplot(
     aes(
@@ -133,4 +148,4 @@ tissue_overview |>
     x = "Tissue",
     y = "Mean absolute training effect"
   )
-
+```

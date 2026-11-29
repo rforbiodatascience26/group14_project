@@ -1,23 +1,26 @@
-# Cross-tissue comparison of differential proteins
+---
+title: "04 - Cross-tissue Comparison of Differential Proteins"
+format: html
+---
 
+## Load libraries
 
-# Load libraries
-
+```{r}
 library("tidyverse")
+library("here")
+```
 
+## Set results directory
 
-# Set results directory
+```{r}
+results_dir <- "results/global_proteomics/Differential_expression_tables"
+```
 
-results_dir <- str_c(
-  "results/global_proteomics/",
-  "Differential_expression_tables/"
-)
+## Load differential expression results
 
-
-# Load differential expression results
-
+```{r}
 cortex_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_cortex_results.rds"
   )
@@ -27,7 +30,7 @@ cortex_results <- readRDS(
   )
 
 gastro_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_gastronemius_results.rds"
   )
@@ -37,7 +40,7 @@ gastro_results <- readRDS(
   )
 
 heart_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_heart_results.rds"
   )
@@ -47,7 +50,7 @@ heart_results <- readRDS(
   )
 
 kidney_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_kidney_results.rds"
   )
@@ -57,7 +60,7 @@ kidney_results <- readRDS(
   )
 
 liver_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_liver_results.rds"
   )
@@ -67,7 +70,7 @@ liver_results <- readRDS(
   )
 
 lung_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_lung_results.rds"
   )
@@ -77,7 +80,7 @@ lung_results <- readRDS(
   )
 
 white_adipose_results <- readRDS(
-  str_c(
+  here(
     results_dir,
     "DEP_white.a_results.rds"
   )
@@ -85,10 +88,11 @@ white_adipose_results <- readRDS(
   mutate(
     tissue = "White adipose"
   )
+```
 
+## Combine results from all tissues
 
-# Combine results from all tissues
-
+```{r}
 all_tissue_results <- bind_rows(
   cortex_results,
   gastro_results,
@@ -98,18 +102,20 @@ all_tissue_results <- bind_rows(
   lung_results,
   white_adipose_results
 )
+```
 
+## Select significant proteins
 
-# Select significant proteins
-
+```{r}
 significant_results <- all_tissue_results |>
   filter(
     padj < 0.05
   )
+```
 
+## Count significant proteins in each tissue
 
-# Count significant proteins in each tissue
-
+```{r}
 significant_by_tissue <- significant_results |>
   group_by(
     tissue
@@ -119,11 +125,12 @@ significant_by_tissue <- significant_results |>
     .groups = "drop"
   )
 
-print(significant_by_tissue)
+significant_by_tissue
+```
 
+## Count how many tissues each significant protein appears in
 
-# Count how many tissues each significant protein appears in
-
+```{r}
 protein_tissue_count <- significant_results |>
   distinct(
     entrez_id,
@@ -142,10 +149,11 @@ protein_tissue_count <- significant_results |>
       n_tissues > 1 ~ "Shared"
     )
   )
+```
 
+## Summarise shared and tissue-specific proteins
 
-# Summarise shared and tissue-specific proteins
-
+```{r}
 response_summary <- protein_tissue_count |>
   group_by(
     response_type
@@ -155,20 +163,22 @@ response_summary <- protein_tissue_count |>
     .groups = "drop"
   )
 
-print(response_summary)
+response_summary
+```
 
+## Add classification to significant results
 
-# Add classification to significant results
-
+```{r}
 significant_classified <- significant_results |>
   left_join(
     protein_tissue_count,
     by = "entrez_id"
   )
+```
 
+## Count tissue-specific proteins in each tissue
 
-# Count tissue-specific proteins in each tissue
-
+```{r}
 tissue_specific_summary <- significant_classified |>
   filter(
     response_type == "Tissue-specific"
@@ -181,11 +191,12 @@ tissue_specific_summary <- significant_classified |>
     .groups = "drop"
   )
 
-print(tissue_specific_summary)
+tissue_specific_summary
+```
 
+## Compare direction of shared protein responses
 
-# Compare direction of shared protein responses
-
+```{r}
 shared_direction <- significant_classified |>
   filter(
     response_type == "Shared"
@@ -210,10 +221,11 @@ shared_direction <- significant_classified |>
       TRUE ~ "Different direction"
     )
   )
+```
 
+## Summarise direction of shared proteins
 
-# Summarise direction of shared proteins
-
+```{r}
 direction_summary <- shared_direction |>
   group_by(
     direction
@@ -223,11 +235,12 @@ direction_summary <- shared_direction |>
     .groups = "drop"
   )
 
-print(direction_summary)
+direction_summary
+```
 
+## Summarise number of tissues per significant protein
 
-# Summarise number of tissues per significant protein
-
+```{r}
 tissue_count_summary <- protein_tissue_count |>
   group_by(
     n_tissues
@@ -242,11 +255,12 @@ tissue_count_summary <- protein_tissue_count |>
     )
   )
 
-print(tissue_count_summary)
+tissue_count_summary
+```
 
+## Plot tissue-specific proteins by tissue
 
-# Plot tissue-specific proteins by tissue
-
+```{r}
 tissue_specific_plot <- tissue_specific_summary |>
   ggplot(
     aes(
@@ -260,11 +274,12 @@ tissue_specific_plot <- tissue_specific_summary |>
     y = "Number of tissue-specific proteins"
   )
 
-print(tissue_specific_plot)
+tissue_specific_plot
+```
 
+## Plot direction of shared proteins
 
-# Plot direction of shared proteins
-
+```{r}
 direction_plot <- direction_summary |>
   ggplot(
     aes(
@@ -278,11 +293,12 @@ direction_plot <- direction_summary |>
     y = "Number of shared proteins"
   )
 
-print(direction_plot)
+direction_plot
+```
 
+## Plot number of tissues per significant protein
 
-# Plot number of tissues per significant protein
-
+```{r}
 tissue_count_plot <- tissue_count_summary |>
   ggplot(
     aes(
@@ -296,4 +312,39 @@ tissue_count_plot <- tissue_count_summary |>
     y = "Number of significant proteins"
   )
 
-print(tissue_count_plot)
+tissue_count_plot
+```
+
+## Save plots
+
+```{r}
+ggsave(
+  filename = here(
+    "results/global_proteomics/tissue_specific_plot.png"
+  ),
+  plot = tissue_specific_plot,
+  width = 7,
+  height = 5,
+  dpi = 300
+)
+
+ggsave(
+  filename = here(
+    "results/global_proteomics/direction_plot.png"
+  ),
+  plot = direction_plot,
+  width = 7,
+  height = 5,
+  dpi = 300
+)
+
+ggsave(
+  filename = here(
+    "results/global_proteomics/tissue_count_plot.png"
+  ),
+  plot = tissue_count_plot,
+  width = 7,
+  height = 5,
+  dpi = 300
+)
+```
