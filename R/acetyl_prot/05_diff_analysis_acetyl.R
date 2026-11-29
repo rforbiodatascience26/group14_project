@@ -3,10 +3,10 @@
 library(tidyverse)
 library(here)
 
-# Reuse the table from 04 if it is already in the session
-if (!exists("acetyl_corrected")) {
-  acetyl_corrected <- read_tsv(
-    here("data", "04_dat_acetyl_corrected.tsv"),
+# Uncorrected data: batch is a model term. Reuse the table from 02 if present
+if (!exists("acetyl_aug")) {
+  acetyl_aug <- read_tsv(
+    here("data", "03_dat_acetyl_aug.tsv"),
     col_types = cols(vial_label = col_character())
   )
 }
@@ -14,7 +14,7 @@ if (!exists("acetyl_corrected")) {
 out_dir <- "results/acetylproteomics"
 dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 
-acetyl_8weeks <- acetyl_corrected |>
+acetyl_8weeks <- acetyl_aug |>
   filter(
     study_group_timepoint %in% c("Control - 8 weeks", "Training - 8 weeks")
   ) |>
@@ -27,8 +27,7 @@ acetyl_8weeks <- acetyl_corrected |>
     tmt_plex = factor(tmt_plex)
   )
 
-# Linear model per site: abundance ~ condition + sex + tmt_plex (TMT batch).
-# Values are log2 ratios, so the condition coefficient is the log2FC.
+# Per-site linear model; the condition coefficient is the log2FC
 diff_acetyl_calc <- function(data) {
   data |>
     group_by(acetylsite_id) |>
@@ -59,7 +58,7 @@ diff_acetyl_calc <- function(data) {
       }),
       log2fc = map_dbl(coefs, 1),
       p_value = map_dbl(coefs, 2),
-      # F-test per model term: drop the term, compare with the full model
+      # F-test per term
       term_p = map(
         model,
         possibly(
@@ -84,7 +83,7 @@ diff_results_all <- acetyl_8weeks |>
   }) |>
   ungroup()
 
-# Significance of each model term (Training, Sex, Batch), BH per tissue and term
+# Term significance, BH per tissue and term
 term_results <- diff_results_all |>
   dplyr::select(tissue, acetylsite_id, term_p) |>
   unnest(term_p) |>
@@ -100,13 +99,17 @@ term_results <- diff_results_all |>
   mutate(term_padj = p.adjust(term_p_value, method = "BH")) |>
   ungroup()
 
+# Site annotation
+site_annotation <- acetyl_8weeks |>
+  distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
+
 diff_results_all <- diff_results_all |>
-  dplyr::select(-term_p)
+  dplyr::select(-term_p) |>
+  left_join(site_annotation, by = c("tissue", "acetylsite_id"))
 
 write_tsv(diff_results_all, here(out_dir, "differential_acetyl_results.tsv"))
 write_tsv(term_results, here(out_dir, "model_term_results.tsv"))
 
-# Share of tested sites where each model term is significant (FDR < 0.05)
 term_summary <- term_results |>
   group_by(tissue, term) |>
   summarise(
@@ -135,15 +138,8 @@ ggsave(
 )
 
 # Significant sites
-significant_acetyl <- diff_results_all |>
+significant_proteins <- diff_results_all |>
   filter(!is.na(padj), padj < 0.05)
-
-# Map significant sites to their proteins
-site_annotation <- acetyl_8weeks |>
-  distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
-
-significant_proteins <- significant_acetyl |>
-  left_join(site_annotation, by = c("tissue", "acetylsite_id"))
 
 write_tsv(
   significant_proteins,
@@ -167,7 +163,6 @@ write_tsv(significant_summary, here(out_dir, "significant_summary.tsv"))
 
 # Volcano plots
 volcano_data <- diff_results_all |>
-  # NA sites dropped
   filter(!is.na(padj)) |>
   mutate(
     direction = case_when(
