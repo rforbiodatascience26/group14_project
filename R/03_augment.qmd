@@ -1,16 +1,20 @@
-# Augment Data
+---
+title: "03 - Augment Data"
+format: html
+---
 
-## Load Libraries
+## Load libraries
 
 ```{r}
 library("tidyverse")
+library("here")
 ```
 
-## Load Clean Data
+## Load clean data
 
 ```{r}
 proteomics_clean <- read_tsv(
-  "../data/02_dat_clean.tsv"
+  here("data/02_dat_clean.tsv")
 )
 ```
 
@@ -29,6 +33,8 @@ proteomics_aug <- proteomics_clean |>
   )
 ```
 
+## Check training groups
+
 ```{r}
 proteomics_aug |>
   distinct(
@@ -37,11 +43,11 @@ proteomics_aug |>
   )
 ```
 
-## Save the data
+## Save augmented data
 
 ```{r}
 write_tsv(
   proteomics_aug,
-  "../data/03_dat_aug.tsv"
+  here("data/03_dat_aug.tsv")
 )
 ```

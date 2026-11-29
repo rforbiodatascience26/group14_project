@@ -1,0 +1,69 @@
+---
+title: "global_prot: Volcano plots results"
+format: html
+self-contained: true
+---
+
+The following volcano plots represent the distribution of the Log2FC of protein expression between endurance training and sedentarism (control) samples across different tissues:
+
+- Significance level used: 0.05  = Significance threshold
+- |L2FC| > 0.2 considered a relevant biological signal  = Fold-change threshold
+
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+
+library(ggplot2)
+library(here)
+# load functions
+source("00.functions_for_gp.R")
+
+# Load results tables:
+dep_dir <- here("results", "global_proteomics", "Differential_expression_tables")
+
+DEP_white.a_results       <- readRDS(file.path(dep_dir, "DEP_white.a_results.rds"))
+DEP_lung_results          <- readRDS(file.path(dep_dir, "DEP_lung_results.rds"))
+DEP_liver_results         <- readRDS(file.path(dep_dir, "DEP_liver_results.rds"))
+DEP_kidney_results        <- readRDS(file.path(dep_dir, "DEP_kidney_results.rds"))
+DEP_heart_results         <- readRDS(file.path(dep_dir, "DEP_heart_results.rds"))
+DEP_gastronemius_results  <- readRDS(file.path(dep_dir, "DEP_gastronemius_results.rds"))
+DEP_cortex_results        <- readRDS(file.path(dep_dir, "DEP_cortex_results.rds"))
+
+# run plots
+cortex_volc <-  volcano_plot_gen(DEP_cortex_results) +
+  labs(title = "Cortex - Endurance training vs. control")
+
+print(cortex_volc)
+
+volcano_plot_gen(DEP_gastronemius_results) +
+  labs(title = "Gastronemius - Endurance training vs. control")
+
+volcano_plot_gen(DEP_heart_results) +
+  labs(title = "Heart - Endurance training vs. control")
+
+volcano_plot_gen(DEP_kidney_results) +
+  labs(title = "Kidney - Endurance training vs. control")
+
+volcano_plot_gen(DEP_lung_results) +
+  labs(title = "Lungs - Endurance training vs. control") 
+
+volcano_plot_gen(DEP_white.a_results)+
+  labs(title = "White adipose - Endurance training vs. control")
+
+
+# Save HTML in results folder:
+
+html_file <- "gp_Volcano_plots_results.html"
+if (file.exists((html_file))) {
+  file.copy(
+    from = (html_file),
+    to   = here("results","global_proteomics", html_file),
+    overwrite = TRUE
+  )
+}
+
+```
+
+

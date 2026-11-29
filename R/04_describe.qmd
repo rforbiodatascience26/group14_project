@@ -1,22 +1,20 @@
-# Describe Data
+# Describe data
 
-## Load library
 
-```{r}
+# Load library
+
 library("tidyverse")
-```
 
-## Load augmented data (03)
 
-```{r}
+# Load augmented data
+
 proteomics_aug <- read_tsv(
-  "../data/03_dat_aug.tsv"
+  "data/03_dat_aug.tsv"
 )
-```
 
-## Sample overview
 
-```{r}
+# Sample overview
+
 sample_overview <- proteomics_aug |>
   distinct(
     tissue,
@@ -33,11 +31,10 @@ sample_overview <- proteomics_aug |>
   )
 
 sample_overview
-```
 
-## see how many proteins are in each tissue
 
-```{r}
+# Number of proteins in each tissue
+
 protein_overview <- proteomics_aug |>
   distinct(
     tissue,
@@ -52,11 +49,10 @@ protein_overview <- proteomics_aug |>
   )
 
 protein_overview
-```
 
-## check how many missing values (NA) for each tissue
 
-```{r}
+# Missing values in each tissue
+
 missing_overview <- proteomics_aug |>
   group_by(
     tissue
@@ -74,11 +70,10 @@ missing_overview <- proteomics_aug |>
   )
 
 missing_overview
-```
 
-## Check the missing values per group
 
-```{r}
+# Missing values by group
+
 missing_by_group <- proteomics_aug |>
   group_by(
     tissue,
@@ -97,4 +92,4 @@ missing_by_group <- proteomics_aug |>
   )
 
 missing_by_group
-```
+
