@@ -85,14 +85,14 @@ if (file.exists(loaded_path)) {
   }
 
   # TMT plex (batch) per sample, from the vial metadata
-  plex <- metadata |>
+  batch <- metadata |>
     bind_rows(.id = "tissue") |>
     mutate(vial_label = as.character(vial_label)) |>
     select(tissue, vial_label, tmt_plex)
 
   acetyl_loaded <- acetyl_loaded |>
     left_join(phenotype_selected, by = "vial_label") |>
-    left_join(plex, by = c("tissue", "vial_label"))
+    left_join(batch, by = c("tissue", "vial_label"))
 
   write_tsv(acetyl_loaded, loaded_path)
 }
