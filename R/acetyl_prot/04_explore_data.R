@@ -85,8 +85,7 @@ ggsave(
 
 sample_groups <- sample_annotation(acetyl_aug)
 
-# Correlation heatmap and PCA per tissue; `label` goes into titles and
-# file names so the plots before and after batch correction sit side by side
+# Correlation heatmap and PCA per tissue
 plot_sample_structure <- function(data, label = "") {
   suffix <- if (label == "") "" else str_c("_", label)
   title_suffix <- if (label == "") "" else str_c(" (", label, ")")
@@ -98,10 +97,10 @@ plot_sample_structure <- function(data, label = "") {
     pheatmap(
       cor(m, method = "pearson"),
       color = heat_colors,
-      breaks = heat_breaks(1), # correlation, fixed -1..1 for all tissues
+      breaks = heat_breaks(1),
       annotation_col = sample_groups,
       annotation_colors = annotation_palette(sample_groups),
-      annotation_names_col = FALSE, # names already shown as legend titles
+      annotation_names_col = FALSE,
       show_rownames = FALSE,
       show_colnames = FALSE,
       main = str_c("Sample correlation - ", tissue_name, title_suffix),
@@ -129,7 +128,6 @@ plot_sample_structure <- function(data, label = "") {
         )
       ) +
       geom_point(size = 3) +
-      # 95% normal-theory ellipse per group
       stat_ellipse(aes(group = study_group_timepoint), level = 0.95) +
       scale_color_manual(values = group_palette) +
       theme_bw() +
@@ -149,13 +147,10 @@ plot_sample_structure <- function(data, label = "") {
   }
 }
 
-# Before correction: samples cluster by TMT plex
+# Before correction
 plot_sample_structure(acetyl_aug)
 
-# 5. Batch correction
-# Centre each site within each plex. Every plex holds 2 animals of every group,
-# so this removes the batch shift without removing the training effect.
-# The plex term in the differential model (05) absorbs exactly this shift.
+# 5. Batch correction: centre each site within each plex (plots only)
 acetyl_corrected <- acetyl_aug |>
   group_by(tissue, acetylsite_id, tmt_plex) |>
   mutate(
@@ -164,7 +159,7 @@ acetyl_corrected <- acetyl_aug |>
   ) |>
   ungroup()
 
-# After correction: plex clustering should be gone
+# After correction
 plot_sample_structure(acetyl_corrected, label = "batch-corrected")
 
 write_tsv(acetyl_corrected, here("data", "04_dat_acetyl_corrected.tsv"))

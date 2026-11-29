@@ -1,8 +1,6 @@
 # Shared functions and plot colours for the acetylproteomics scripts.
 
-# Site x sample matrix for one tissue;
-# sites detected in >= min_detected of samples,
-# remaining NAs imputed with the site's median, constant sites dropped
+# Site x sample matrix: detection filter, median imputation, constant sites dropped
 site_matrix <- function(data, tissue_name, min_detected = 0.70) {
   m <- data |>
     filter(tissue == tissue_name) |>
@@ -22,7 +20,7 @@ site_matrix <- function(data, tissue_name, min_detected = 0.70) {
   m[apply(m, 1, sd) > 0, , drop = FALSE]
 }
 
-# Heatmap annotation rows: experimental group, sex and TMT plex (batch)
+# Heatmap annotation: group, sex, batch
 sample_annotation <- function(data) {
   data |>
     distinct(
@@ -34,7 +32,7 @@ sample_annotation <- function(data) {
     column_to_rownames("vial_label")
 }
 
-# ggplot's default hues, so heatmaps and PCA plots share group colours
+# ggplot default hues, shared by heatmaps and PCA
 group_palette <- setNames(
   scales::hue_pal()(5),
   c(
@@ -43,11 +41,9 @@ group_palette <- setNames(
   )
 )
 
-# Brown/purple, so sex doesn't clash with the Group or Batch colours
 sex_palette <- c(female = "#8C510A", male = "#542788")
 
-# pheatmap annotation colours for the groups and batches in `annotation`;
-# greys for batch, so it doesn't clash with the Group colours
+# pheatmap annotation colours; batch in greys
 annotation_palette <- function(annotation) {
   batch_levels <- sort(unique(annotation$Batch))
   list(
@@ -59,7 +55,7 @@ annotation_palette <- function(annotation) {
   )
 }
 
-# Fixed diverging heatmap scale: blue < 0 (white) < red, from -limit to limit
+# Diverging scale: blue < 0 < red
 heat_colors <- colorRampPalette(c("blue", "white", "red"))(100)
 heat_breaks <- function(limit) {
   seq(-limit, limit, length.out = length(heat_colors) + 1)
