@@ -34,6 +34,8 @@ How does endurance training affect protein abundance and post-translational modi
 
 ## Results- Global Proteomics
 
+## Results- Pathways Analysis
+
 ## Results- Cross-tissue proteomic response
 
 :::: {.columns}
