@@ -4,6 +4,8 @@ library(tidyverse)
 library(here)
 library(pheatmap)
 
+source(here("R", "acetyl_prot", "99_func.R"))
+
 # Reuse the table from 02 if it is already in the session
 if (!exists("acetyl_aug")) {
   acetyl_aug <- read_tsv(
@@ -16,25 +18,6 @@ out_dir <- "results/acetylproteomics/eda"
 dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 
 tissues <- unique(acetyl_aug$tissue)
-
-# Site x sample matrix for one tissue;
-# sites detected in >= min_detected of samples,
-# remaining NAs imputed with the site's median
-site_matrix <- function(data, tissue_name, min_detected = 0.70) {
-  m <- data |>
-    filter(tissue == tissue_name) |>
-    dplyr::select(acetylsite_id, vial_label, acetylsite_abundance) |>
-    pivot_wider(names_from = vial_label, values_from = acetylsite_abundance) |>
-    column_to_rownames("acetylsite_id") |>
-    as.matrix()
-
-  m <- m[rowMeans(!is.na(m)) >= min_detected, , drop = FALSE]
-
-  na_idx <- which(is.na(m), arr.ind = TRUE)
-  m[na_idx] <- apply(m, 1, median, na.rm = TRUE)[na_idx[, "row"]]
-
-  m[apply(m, 1, sd) > 0, , drop = FALSE]
-}
 
 # 1. Distribution of values
 p_dist <- ggplot(acetyl_aug, aes(x = acetylsite_abundance)) +
@@ -100,25 +83,7 @@ ggsave(
 
 # 4. Sample structure: correlation heatmaps (with clustering) and PCA
 
-# Annotation rows: experimental group, sex and TMT plex (batch)
-sample_groups <- acetyl_aug |>
-  distinct(
-    vial_label,
-    Group = study_group_timepoint,
-    Sex = sex,
-    Batch = tmt_plex
-  ) |>
-  column_to_rownames("vial_label")
-
-# Greys for batch, so it doesn't clash with the default Group colours
-batch_levels <- sort(unique(sample_groups$Batch))
-batch_colors <- list(
-  Batch = setNames(
-    gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
-  )
-)
-# Brown/purple, so sex doesn't clash with the Group or Batch colours
-sex_colors <- list(Sex = c(female = "#8C510A", male = "#542788"))
+sample_groups <- sample_annotation(acetyl_aug)
 
 # Correlation heatmap and PCA per tissue; `label` goes into titles and
 # file names so the plots before and after batch correction sit side by side
@@ -132,8 +97,10 @@ plot_sample_structure <- function(data, label = "") {
 
     pheatmap(
       cor(m, method = "pearson"),
+      color = heat_colors,
+      breaks = heat_breaks(1), # correlation, fixed -1..1 for all tissues
       annotation_col = sample_groups,
-      annotation_colors = c(batch_colors, sex_colors),
+      annotation_colors = annotation_palette(sample_groups),
       annotation_names_col = FALSE, # names already shown as legend titles
       show_rownames = FALSE,
       show_colnames = FALSE,
@@ -164,6 +131,7 @@ plot_sample_structure <- function(data, label = "") {
       geom_point(size = 3) +
       # 95% normal-theory ellipse per group
       stat_ellipse(aes(group = study_group_timepoint), level = 0.95) +
+      scale_color_manual(values = group_palette) +
       theme_bw() +
       labs(
         title = str_c("PCA - ", tissue_name, title_suffix),

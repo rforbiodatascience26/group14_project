@@ -17,6 +17,7 @@ library(pheatmap)
 library(tidyverse)
 library(here)
 
+source(here("R", "acetyl_prot", "99_func.R"))
 
 res_dir <- "results/acetylproteomics"
 enrich_dir <- "results/acetylproteomics/enrichment"
@@ -82,24 +83,11 @@ for (t in unique(significant_proteins$tissue)) {
 }
 
 # Heatmaps of the 50 most significant sites per tissue
-# Annotation rows: experimental group, sex and TMT plex (batch)
-sample_groups <- acetyl_8weeks |>
-  distinct(
-    vial_label,
-    Group = study_group_timepoint,
-    Sex = as.character(sex),
-    Batch = tmt_plex
-  ) |>
-  column_to_rownames("vial_label")
+sample_groups <- sample_annotation(acetyl_8weeks)
 
-batch_levels <- sort(unique(sample_groups$Batch))
-batch_colors <- list(
-  Batch = setNames(
-    gray.colors(length(batch_levels), start = 0.15, end = 0.9), batch_levels
-  )
-)
-# Brown/purple, so sex doesn't clash with the Group or Batch colours
-sex_colors <- list(Sex = c(female = "#8C510A", male = "#542788"))
+# Fixed z-score scale for all tissues;
+# |z| > 3 is capped so it gets the end colour instead of grey
+z_limit <- 3
 
 for (t in unique(significant_proteins$tissue)) {
   top_sites <- significant_proteins |>
@@ -107,26 +95,21 @@ for (t in unique(significant_proteins$tissue)) {
     slice_min(padj, n = 50, with_ties = FALSE) |>
     pull(acetylsite_id)
 
-  m <- acetyl_8weeks |>
-    filter(tissue == t, acetylsite_id %in% top_sites) |>
-    dplyr::select(acetylsite_id, vial_label, acetylsite_abundance) |>
-    pivot_wider(names_from = vial_label, values_from = acetylsite_abundance) |>
-    column_to_rownames("acetylsite_id") |>
-    as.matrix()
-
-  # Impute remaining NAs with the site's median, drop constant sites
-  m <- m[rowSums(!is.na(m)) > 0, , drop = FALSE]
-  na_idx <- which(is.na(m), arr.ind = TRUE)
-  m[na_idx] <- apply(m, 1, median, na.rm = TRUE)[na_idx[, "row"]]
-  m <- m[apply(m, 1, sd) > 0, , drop = FALSE]
+  # No detection filter: these sites were already tested in 05
+  m <- site_matrix(
+    acetyl_8weeks |> filter(acetylsite_id %in% top_sites), t,
+    min_detected = 0
+  )
 
   # pheatmap needs at least 2 rows to cluster
   if (nrow(m) < 2) next
 
   pheatmap(
-    t(scale(t(m))),
+    pmin(pmax(t(scale(t(m))), -z_limit), z_limit),
+    color = heat_colors,
+    breaks = heat_breaks(z_limit),
     annotation_col = sample_groups[colnames(m), , drop = FALSE],
-    annotation_colors = c(batch_colors, sex_colors),
+    annotation_colors = annotation_palette(sample_groups),
     annotation_names_col = FALSE, # names already shown as legend titles
     cluster_rows = TRUE,
     cluster_cols = TRUE,
