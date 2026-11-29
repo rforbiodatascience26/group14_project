@@ -56,7 +56,7 @@ annotation_palette <- function(annotation) {
 }
 
 # Diverging scale: blue < 0 < red
-heat_colors <- colorRampPalette(c("blue", "white", "red"))(100)
+heat_colors <- colorRampPalette(rev(RColorBrewer::brewer.pal(7, "RdYlBu")))(100)
 heat_breaks <- function(limit) {
   seq(-limit, limit, length.out = length(heat_colors) + 1)
 }
