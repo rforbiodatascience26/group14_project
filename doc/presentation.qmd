@@ -12,25 +12,38 @@ format:
 
 ### Background
 
--   Endurance training induces molecular adaptations throughout the body
--   Different tissues may respond through distinct molecular mechanisms
--   Protein abundance and post-translational modifications provide complementary insights into these adaptations
+- Endurance training induces molecular adaptations throughout the body
+- Different tissues may respond through distinct molecular mechanisms
+- Protein abundance and post-translational modifications provide complementary insights into these adaptations
 
 ### Our project
 
--   Male and female adult rats
--   Sedentary controls vs 8 weeks of endurance training
--   Seven tissues
--   Three molecular layers:
-    -   Global proteomics
-    -   Phosphoproteomics
-    -   Acetylproteomics
-    
+- Male and female adult rats
+- Sedentary controls vs 8 weeks of endurance training
+- Seven tissues
+- Three molecular layers:
+  - Global proteomics
+  - Phosphoproteomics
+  - Acetylproteomics
+
 ### Research question
 
 How does endurance training affect protein abundance and post-translational modifications across different tissues?
 
 ## Materials & Methods
+
+- Dataset: Endurance training in young adult rats (https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
+
+- Experimental conditions: Control (8 weeks) vs Training (8 weeks)
+
+- Workflow: 
+  - Load of data (raw proteomics counts)
+  - Clean data (select variables to work)
+  - Augment data (add variables control / training)
+  - Description of data (overview of samples and quality of data)
+  - Analysis of clean data (differential analysis and comparison of tissues)
+  
+- Metadata:
 
 ## Results- Global Proteomics
 
@@ -38,33 +51,37 @@ How does endurance training affect protein abundance and post-translational modi
 
 ## Results- Cross-tissue proteomic response
 
-:::: {.columns}
-
+::::: columns
 ::: {.column width="50%"}
-
 ![](../results/global_proteomics/tissue_specific_plot.png)
-
 :::
 
 ::: {.column width="50%"}
-
 ![](../results/global_proteomics/direction_plot.png)
-
 :::
-
-::::
+:::::
 
 - **93.8%** of significant proteins were significant in only one tissue
 - White adipose tissue and heart showed the highest numbers of tissue-specific responses
 - **77.5%** of shared proteins showed different directions of effect across tissues
-  
+
 ## Results- Phosphoproteomics
 
+::::: columns
+::: {.column width="50%"}
+![](../results/phosphoproteomics/significant_phosphosites.png)
+:::
+
+::: {.column width="50%"}
+![](../results/phosphoproteomics/volcano_plots.png)
+:::
+:::::
+
+- Significant changes in protein phosphorylation are detected across all studied tissues. 
+- The highest number of significant phosphosites is found in White Adipose, followed by Heart and Liver. 
 
 ## Results- Acetylproteomics
 
-
 ## Discussion
-
 
 ## Conclusion
