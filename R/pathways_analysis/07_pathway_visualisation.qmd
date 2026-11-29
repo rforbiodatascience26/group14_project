@@ -46,14 +46,14 @@ plot_top_pathways <- function(data, plot_title) {
     group_by(tissue) %>%
     slice_min(
       order_by = p_value,
-      n = 10,
+      n = 5,
       with_ties = FALSE
     ) %>%
     ungroup() %>%
     mutate(
-      term_name = str_wrap(term_name, width = 40),
+      pathway_label = str_trunc(term_name, width = 50),
       pathway = tidytext::reorder_within(
-        term_name,
+        pathway_label,
         p_value,
         tissue
       )
@@ -66,7 +66,7 @@ plot_top_pathways <- function(data, plot_title) {
       y = pathway
     )
   ) +
-    geom_col() +
+    geom_col(width = 0.7) +
     facet_wrap(
       ~ tissue,
       scales = "free_y",
@@ -77,20 +77,23 @@ plot_top_pathways <- function(data, plot_title) {
     labs(
       title = plot_title,
       x = "-log10(adjusted p-value)",
-      y = "Pathway"
+      y = NULL
     ) +
     theme(
-      axis.text.y = element_text(size = 8),
+      axis.text.y = element_text(size = 9),
       axis.text.x = element_text(size = 9),
       strip.text = element_text(size = 11, face = "bold"),
-      panel.spacing = unit(1.2, "lines")
+      panel.spacing = unit(1.5, "lines"),
+      plot.title = element_text(size = 14, face = "bold")
     )
 }
 ```
 
-## 5. Top 10 ORA pathways per tissue
+## 5. Top ORA pathways per tissue
 
 ```{r}
+#| fig-width: 16
+#| fig-height: 14
 ora_top_plot <- plot_top_pathways(
   ora_significant,
   "Top significant ORA pathways across tissues"
@@ -103,15 +106,17 @@ ora_top_plot
 ggsave(
   file.path(output_dir, "ORA_top10_plot.png"),
   ora_top_plot,
-  width = 14,
-  height = 22,
+  width = 16,
+  height = 14,
   dpi = 300
 )
 ```
 
-## 6. Top 10 ordered enrichment pathways per tissue
+## 6. Top ordered enrichment pathways per tissue
 
 ```{r}
+#| fig-width: 16
+#| fig-height: 14
 ordered_top_plot <- plot_top_pathways(
   ordered_significant,
   "Top significant ordered enrichment pathways across tissues"
@@ -124,8 +129,8 @@ ordered_top_plot
 ggsave(
   file.path(output_dir, "GSEA_top10_plot.png"),
   ordered_top_plot,
-  width = 14,
-  height = 22,
+  width = 16,
+  height = 14,
   dpi = 300
 )
 ```
@@ -165,7 +170,7 @@ prepare_pathway_heatmap <- function(data, max_pathways = 30) {
       best_p
     ) %>%
     slice_head(n = max_pathways) %>%
-    select(source, term_id, term_name) 
+    select(source, term_id, term_name)
 
   heatmap_data <- data %>%
     semi_join(
@@ -260,6 +265,9 @@ plot_pathway_heatmap <- function(data, plot_title) {
 ## 10. ORA heatmap
 
 ```{r}
+#| fig-width: 12
+#| fig-height: 14
+
 ora_heatmap <- plot_pathway_heatmap(
   ora_significant,
   "ORA pathway enrichment across tissues"
@@ -283,6 +291,8 @@ if (!is.null(ora_heatmap)) {
 ## 11. Ordered enrichment heatmap
 
 ```{r}
+#| fig-width: 12
+#| fig-height: 14
 ordered_heatmap <- plot_pathway_heatmap(
   ordered_significant,
   "Ordered enrichment across tissues"
