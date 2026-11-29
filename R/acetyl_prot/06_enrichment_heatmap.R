@@ -17,6 +17,9 @@ library(pheatmap)
 library(tidyverse)
 library(here)
 
+# org.Rn.eg.db + AnnotationDbi's select() masks dplyr's;
+select <- dplyr::select
+
 res_dir <- "results/acetylproteomics"
 enrich_dir <- "results/acetylproteomics/enrichment"
 heatmap_dir <- "results/acetylproteomics/heatmaps"
