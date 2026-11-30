@@ -1,0 +1,63 @@
+---
+title: "03_augment_data"
+format:
+  html:
+    embed-resources: true
+editor: visual
+author:
+  - name: Lukas Beržinis - s263503
+---
+
+# 1. Setup
+
+```{r}
+library(tidyverse)
+library(here)
+```
+
+# 2. Load clean data
+
+```{r}
+# Reuse the table from 02 if it is already in the session
+if (!exists("acetyl_clean")) {
+  acetyl_clean <- read_tsv(
+    here("data", "02_dat_acetyl_clean.tsv"),
+    col_types = cols(vial_label = col_character())
+  )
+}
+```
+
+# 3. Add variables and normalise
+
+A training group (Control/Training) and a unique site ID (protein + site + flanking sequence) are added. Each sample is median-centred so all samples share the same baseline.
+
+```{r}
+acetyl_aug <- acetyl_clean |>
+  mutate(
+    training_group = if_else(
+      str_starts(study_group_timepoint, "Training"),
+      "Training",
+      "Control"
+    ),
+    acetylsite_id = str_c(protein_id, ptm_id, flanking_sequence, sep = "_")
+  ) |>
+  group_by(tissue, vial_label) |>
+  mutate(
+    acetylsite_abundance = acetylsite_abundance -
+      median(acetylsite_abundance, na.rm = TRUE)
+  ) |>
+  ungroup()
+```
+
+# 4. Check training groups
+
+```{r}
+acetyl_aug |>
+  distinct(study_group_timepoint, training_group)
+```
+
+# 5. Save augmented data
+
+```{r}
+write_tsv(acetyl_aug, here("data", "03_dat_acetyl_aug.tsv"))
+```

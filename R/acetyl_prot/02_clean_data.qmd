@@ -1,0 +1,57 @@
+---
+title: "02_clean_data"
+format:
+  html:
+    embed-resources: true
+editor: visual
+author:
+  - name: Lukas Beržinis - s263503
+---
+
+# 1. Setup
+
+```{r}
+library(tidyverse)
+library(here)
+```
+
+# 2. Load data
+
+```{r}
+# Reuse the table from 01 if it is already in the session
+if (!exists("acetyl_loaded")) {
+  acetyl_loaded <- read_tsv(
+    here("data", "01_dat_acetyl_load.tsv"),
+    col_types = cols(vial_label = col_character())
+  )
+}
+```
+
+# 3. Remove contaminants
+
+Proteins flagged as contaminants are removed.
+
+```{r}
+acetyl_clean <- acetyl_loaded |>
+  filter(!is_contaminant)
+```
+
+# 4. Check sample IDs
+
+Sample IDs without phenotype information:
+
+```{r}
+missing_pheno <- acetyl_clean |>
+  filter(is.na(study_group_timepoint)) |>
+  distinct(tissue, vial_label)
+
+missing_pheno
+```
+
+`r nrow(missing_pheno)` sample IDs lack phenotype information.
+
+# 5. Save clean data
+
+```{r}
+write_tsv(acetyl_clean, here("data", "02_dat_acetyl_clean.tsv"))
+```
