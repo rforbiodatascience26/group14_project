@@ -126,6 +126,27 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ## Results- Acetylproteomics
 
+::::: columns
+::: {.column width="50%"}
+![](../results/acetylproteomics/significant_acetylsites.png)
+:::
+
+::: {.column width="50%"}
+![](../results/acetylproteomics/enrichment/enrichment_Liver.png)
+:::
+:::::
+
+<div style="font-size: 0.75em;">
+
+- **1,142** acetylation sites changed with training (FDR < 0.05), **87%** of them in liver, followed by heart.
+- Most changes were small, and **64%** were increases.
+- Mitochondrial pathways (respiration, TCA cycle, fatty-acid oxidation) gained acetylation in liver and heart, while chromatin modifiers lost it in liver.
+- **HSP70 (Hspa1a)** acetylation increased in **5 of 7** tissues, the only response shared across tissues.
+
+</div>
+
 ## Discussion
+
+- Acetylation changes concentrate in liver and heart mitochondria; sites were not normalised to protein abundance, so part of this signal may reflect protein-level changes seen in global proteomics.
 
 ## Conclusion
