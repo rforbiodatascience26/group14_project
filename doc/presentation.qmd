@@ -4,8 +4,10 @@ subtitle: "An analysis of MoTrPAC dataset"
 author: "Group 14"
 format:
   revealjs:
+    theme: simple
     embed-resources: true
     slide-number: true
+    css: styles.css
 ---
 
 ## Introduction
@@ -36,7 +38,7 @@ How does endurance training affect protein abundance and post-translational modi
 
 - Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
 
----
+------------------------------------------------------------------------
 
 - Workflow:
 
@@ -50,7 +52,7 @@ How does endurance training affect protein abundance and post-translational modi
     - Determine confounding variables (Sex, Batch)
     - Reduced metadata with samples and variables of interest
 
-  ---
+  ------------------------------------------------------------------------
 
   - Data analysis:
     - **Global proteomics analysis:** Differences in protein expression between condition across tissues
@@ -71,6 +73,24 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 ```
 
 ## Results- Pathways Analysis
+
+::::: columns
+::: {.column width="55%"}
+![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width=100%}
+:::
+
+::: {.column width="45%"}
+![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=100%}
+:::
+:::::
+
+<div style="font-size: 0.75em;">
+
+- **651** pathways identified through Ordered enrichment vs **97** through ORA.
+- Ordered enrichment identified a particularly large number of pathways in kidney, lung and white adipose tissue.
+- **116 pathways** were recurrent across multiple tissues, alongside tissue-specific enrichment patterns.
+
+</div>
 
 ## Results- Cross-tissue proteomic response
 
@@ -107,6 +127,34 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ## Results- Acetylproteomics
 
+::::: columns
+::: {.column width="50%"}
+![](../results/acetylproteomics/significant_acetylsites.png)
+:::
+
+::: {.column width="50%"}
+![](../results/acetylproteomics/enrichment/enrichment_Liver.png)
+:::
+:::::
+
+<div style="font-size: 0.75em;">
+
+- **1,142** acetylation sites changed with training (FDR < 0.05), **87%** of them in liver, followed by heart.
+- Most changes were small, and **64%** were increases.
+- Mitochondrial pathways (respiration, TCA cycle, fatty-acid oxidation) gained acetylation in liver and heart, while chromatin modifiers lost it in liver.
+- **HSP70 (Hspa1a)** acetylation increased in **5 of 7** tissues, the most widely shared response.
+
+</div>
+
 ## Discussion
 
+- Endurance training elicited predominantly tissue-specific proteomic responses, with limited overlap and frequent differences in direction across tissues.
+- Pathway enrichment suggests that training-associated adaptations involve both shared biological processes and tissue-dependent responses.
+- Acetylation changes concentrate in liver and heart mitochondria; sites were not normalised to protein abundance, so part of this signal may reflect protein-level changes seen in global proteomics.
+- Limited significant phosphoproteomic changes may reflect the subtle nature of the response or limitations in statistical detection.
+
 ## Conclusion
+
+- Endurance training induced molecular adaptations across multiple tissues, but responses were largely tissue-specific.
+- Global proteomics and acetylproteomics revealed substantial changes, while phosphoproteomic differences were more limited.
+- Integrating protein abundance, phosphorylation and acetylation provides a broader view of the molecular adaptations to endurance training.

@@ -11,19 +11,19 @@ format: html
 library("here")
 ```
 
-## 2.2 Define project paths
+## 1.2 Define project paths
 
-The project root is identified using `here()`. Raw data are expected to be located in the `data/_raw` directory.
+The project root is identified using `here()`. Raw data are located in the `data/_raw` directory.
 
 ```{r}
-project_root <- here::here()
+project_root <- here()
 raw_dir <- file.path(project_root, "data", "_raw")
 
 cat("Project root:", project_root, "\n")
 cat("Raw data directory:", raw_dir, "\n")
 ```
 
-## 2.3 Define tissues
+## 1.3 Define tissues
 
 The seven tissues included in this inspection are:
 
@@ -41,9 +41,7 @@ tissues <- c(
 tissues
 ```
 
-## 2.4 Create output directory
-
-Inspection results are stored in a dedicated directory to keep the raw data unchanged.
+## 1.4 Create output directory
 
 ```{r}
 output_dir <- file.path(
@@ -62,11 +60,9 @@ dir.create(
 cat("Output directory:", output_dir, "\n")
 ```
 
-# 3. Inspect raw data for each tissue
+# 2. Inspect raw data for each tissue
 
-The following loop inspects the three files available for each tissue.
-
-For the ratio-results file and vial metadata, the complete files are loaded into memory. For the RII-results file, only its column names and the first three rows are retrieved.
+The following loop checks the data files available for each tissue.
 
 ```{r}
 inspection_summary <- list()
@@ -86,21 +82,18 @@ for (tissue in tissues) {
     next
   }
 
-  tissue_files <- list.files(
-    tissue_dir,
-    full.names = TRUE
-  )
+  tissue_files <- list.files(tissue_dir)
 
   ratio_file <- tissue_files[
-    grepl("ratio-results", basename(tissue_files), fixed = TRUE)
+    grepl("ratio-results", tissue_files, fixed = TRUE)
   ]
 
   rii_file <- tissue_files[
-    grepl("rii-results", basename(tissue_files), fixed = TRUE)
+    grepl("rii-results", tissue_files, fixed = TRUE)
   ]
 
   metadata_file <- tissue_files[
-    grepl("vial-metadata", basename(tissue_files), fixed = TRUE)
+    grepl("vial-metadata", tissue_files, fixed = TRUE)
   ]
 
   if (
@@ -108,14 +101,16 @@ for (tissue in tissues) {
     length(rii_file) != 1 ||
     length(metadata_file) != 1
   ) {
-    warning(
-      "Could not uniquely identify all three files for ",
-      tissue
-    )
+    warning("Files could not be identified for ", tissue)
     next
   }
 
+  ratio_file <- file.path(tissue_dir, ratio_file)
+  rii_file <- file.path(tissue_dir, rii_file)
+  metadata_file <- file.path(tissue_dir, metadata_file)
+
   # Load ratio data and metadata
+
   ratio_data <- read.delim(
     ratio_file,
     check.names = FALSE
@@ -126,7 +121,8 @@ for (tissue in tissues) {
     check.names = FALSE
   )
 
-  # Inspect the RII file without loading the complete dataset
+  # Inspect RII data
+
   rii_header <- names(
     read.delim(
       rii_file,
@@ -142,21 +138,26 @@ for (tissue in tissues) {
   )
 
   # Display dimensions
-  cat("\nRatio data dimensions:", dim(ratio_data), "\n")
-  cat("\nRII column names:\n")
-  print(rii_header)
 
+  cat("\nRatio data dimensions:", dim(ratio_data), "\n")
+  cat("\nRII number of columns:", length(rii_header), "\n")
   cat("\nMetadata dimensions:", dim(vial_metadata), "\n")
 
-  # Display ratio data column names
+  # Display column names
+
   cat("\nRatio data column names:\n")
   print(colnames(ratio_data))
 
+  cat("\nRII column names:\n")
+  print(rii_header)
+
   # Display metadata
+
   cat("\nVial metadata:\n")
   print(vial_metadata)
 
-  # Display previews
+  # Display data previews
+
   cat("\nFirst 3 rows of ratio data:\n")
   print(head(ratio_data, 3))
 
@@ -164,6 +165,7 @@ for (tissue in tissues) {
   print(rii_preview)
 
   # Inspect contaminant information if available
+
   if ("is_contaminant" %in% colnames(ratio_data)) {
 
     cat("\nContaminant counts:\n")
@@ -177,6 +179,7 @@ for (tissue in tissues) {
   }
 
   # Store summary information
+
   inspection_summary[[tissue]] <- data.frame(
     tissue = tissue,
     ratio_rows = nrow(ratio_data),
@@ -187,6 +190,7 @@ for (tissue in tissues) {
   )
 
   # Create tissue-specific output directory
+
   tissue_output <- file.path(
     output_dir,
     tissue
@@ -199,72 +203,50 @@ for (tissue in tissues) {
   )
 
   # Save metadata
+
   write.table(
     vial_metadata,
-    file = file.path(
-      tissue_output,
-      "vial_metadata.tsv"
-    ),
+    file = file.path(tissue_output, "vial_metadata.tsv"),
     sep = "\t",
     row.names = FALSE,
     quote = FALSE
   )
 
-  # Save ratio data column names
+  # Save column names
+
   writeLines(
     colnames(ratio_data),
-    file.path(
-      tissue_output,
-      "ratio_data_column_names.txt"
-    )
+    file.path(tissue_output, "ratio_data_column_names.txt")
   )
 
-  # Save RII column names
   writeLines(
     rii_header,
-    file.path(
-      tissue_output,
-      "rii_data_column_names.txt"
-    )
+    file.path(tissue_output, "rii_data_column_names.txt")
   )
 
-  # Save ratio data preview
+  # Save data previews
+
   write.table(
     head(ratio_data, 3),
-    file = file.path(
-      tissue_output,
-      "ratio_data_preview.tsv"
-    ),
+    file = file.path(tissue_output, "ratio_data_preview.tsv"),
     sep = "\t",
     row.names = FALSE,
     quote = FALSE
   )
 
-  # Save RII preview
   write.table(
     rii_preview,
-    file = file.path(
-      tissue_output,
-      "rii_data_preview.tsv"
-    ),
+    file = file.path(tissue_output, "rii_data_preview.tsv"),
     sep = "\t",
     row.names = FALSE,
     quote = FALSE
   )
-
-  # Remove large objects before inspecting the next tissue
-  rm(
-    ratio_data,
-    vial_metadata,
-    rii_preview,
-    rii_header
-  )
-
-  gc()
 }
 ```
 
-# 4. Summary of inspected tissues
+# 3. Summary of inspected tissues
+
+The summary contains the number of rows and columns inspected for each tissue and file.
 
 ```{r}
 if (length(inspection_summary) > 0) {
@@ -274,17 +256,11 @@ if (length(inspection_summary) > 0) {
     inspection_summary
   )
 
-  summary_df <- summary_df |>
-    dplyr::arrange(tissue)
-
   print(summary_df)
 
   write.table(
     summary_df,
-    file = file.path(
-      output_dir,
-      "all_tissues_summary.tsv"
-    ),
+    file = file.path(output_dir, "all_tissues_summary.tsv"),
     sep = "\t",
     row.names = FALSE,
     quote = FALSE

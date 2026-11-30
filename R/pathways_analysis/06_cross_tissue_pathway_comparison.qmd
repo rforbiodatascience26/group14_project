@@ -2,8 +2,7 @@
 title: "06_cross_tissue_pathway_comparison"
 format: html
 ---
-
-## 1. Load libraries and data
+# 1. Load libraries and data
 
 ```{r}
 library(tidyverse)
@@ -11,70 +10,34 @@ library(here)
 
 pathway_dir <- here("results", "pathways_analysis", "05_pathway_enrichment")
 
-ORA_results <- read_tsv(
-  file.path(pathway_dir, "ORA_all_tissues.tsv"),
-  show_col_types = FALSE
-)
-
-GSEA_results <- read_tsv(
-  file.path(pathway_dir, "GSEA_all_tissues.tsv"),
-  show_col_types = FALSE
-)
+ORA_results <- read_tsv(file.path(pathway_dir, "ORA_all_tissues.tsv"), show_col_types = FALSE)
+GSEA_results <- read_tsv(file.path(pathway_dir, "GSEA_all_tissues.tsv"), show_col_types = FALSE)
 ```
 
-## 2. Filter significant pathways
+# 2. Filter significant pathways
 
 ```{r}
-ORA_sig <- ORA_results %>%
-  filter(significant == TRUE)
-
-GSEA_sig <- GSEA_results %>%
-  filter(significant == TRUE)
+ORA_sig <- ORA_results %>% filter(significant)
+GSEA_sig <- GSEA_results %>% filter(significant)
 ```
 
-## 3. Number of significant pathways per tissue
+# 3. Number of significant pathways per tissue
 
 ```{r}
-ORA_counts <- ORA_sig %>%
-  group_by(tissue) %>%
-  summarise(
-    n_pathways = n(),
-    .groups = "drop"
-  ) %>%
-  mutate(analysis = "ORA")
-
-GSEA_counts <- GSEA_sig %>%
-  group_by(tissue) %>%
-  summarise(
-    n_pathways = n(),
-    .groups = "drop"
-  ) %>%
-  mutate(analysis = "Ordered enrichment")
-
-pathway_counts <- bind_rows(ORA_counts, GSEA_counts)
-
-all_tissues <- sort(unique(c(
-  ORA_results$tissue,
-  GSEA_results$tissue
-)))
-
-pathway_counts <- pathway_counts %>%
-  complete(
-    tissue = all_tissues,
-    analysis,
-    fill = list(n_pathways = 0)
-  )
+pathway_counts <- bind_rows(
+  ORA_sig %>% count(tissue) %>% mutate(analysis = "ORA"),
+  GSEA_sig %>% count(tissue) %>% mutate(analysis = "Ordered enrichment")
+) %>%
+  rename(n_pathways = n) %>%
+  complete(tissue, analysis, fill = list(n_pathways = 0))
 
 pathway_counts
 ```
 
-## 4. Visualize pathway counts across tissues
+# 4. Visualize pathway counts across tissues
 
 ```{r}
-pathway_count_plot <- ggplot(
-  pathway_counts,
-  aes(x = tissue, y = n_pathways, fill = analysis)
-) +
+pathway_count_plot <- ggplot(pathway_counts, aes(x = tissue, y = n_pathways, fill = analysis)) +
   geom_col(position = "dodge") +
   labs(
     title = "Number of significant pathways across tissues",
@@ -83,66 +46,51 @@ pathway_count_plot <- ggplot(
     fill = "Analysis"
   ) +
   theme_bw() +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1)
-  )
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 pathway_count_plot
-```
 
-```{r}
 ggsave(
   file.path(pathway_dir, "pathway_counts.png"),
   pathway_count_plot,
-  width = 12,
-  height = 6,
-  dpi = 300
+  width = 12, height = 6, dpi = 300
 )
 ```
 
-## 5. Top 10 pathways per tissue
+# 5. Top 10 pathways per tissue
 
-### ORA
+## ORA
 
 ```{r}
 ORA_top10 <- ORA_sig %>%
   group_by(tissue) %>%
-  arrange(p_value, .by_group = TRUE) %>%
-  slice_head(n = 10) %>%
+  slice_min(p_value, n = 10, with_ties = FALSE) %>%
   ungroup()
 
 ORA_top10
 ```
 
-### Ordered enrichment
+## Ordered enrichment
 
 ```{r}
 GSEA_top10 <- GSEA_sig %>%
   group_by(tissue) %>%
-  arrange(p_value, .by_group = TRUE) %>%
-  slice_head(n = 10) %>%
+  slice_min(p_value, n = 10, with_ties = FALSE) %>%
   ungroup()
 
 GSEA_top10
 ```
 
-## 6. Save top 10 pathway tables
+# 6. Save top 10 pathways
 
 ```{r}
-write_tsv(
-  ORA_top10,
-  file.path(pathway_dir, "ORA_top10_per_tissue.tsv")
-)
-
-write_tsv(
-  GSEA_top10,
-  file.path(pathway_dir, "GSEA_top10_per_tissue.tsv")
-)
+write_tsv(ORA_top10, file.path(pathway_dir, "ORA_top10_per_tissue.tsv"))
+write_tsv(GSEA_top10, file.path(pathway_dir, "GSEA_top10_per_tissue.tsv"))
 ```
 
-## 7. Identify pathways shared across tissues
+# 7. Identify pathways shared across tissues
 
-### ORA
+## ORA
 
 ```{r}
 ORA_shared <- ORA_sig %>%
@@ -158,7 +106,7 @@ ORA_shared <- ORA_sig %>%
 ORA_shared
 ```
 
-### Ordered enrichment
+## Ordered enrichment
 
 ```{r}
 GSEA_shared <- GSEA_sig %>%
@@ -174,26 +122,18 @@ GSEA_shared <- GSEA_sig %>%
 GSEA_shared
 ```
 
-## 8. Save shared pathway tables
+# 8. Save shared pathways
 
 ```{r}
-write_tsv(
-  ORA_shared,
-  file.path(pathway_dir, "ORA_shared_pathways.tsv")
-)
-
-write_tsv(
-  GSEA_shared,
-  file.path(pathway_dir, "GSEA_shared_pathways.tsv")
-)
+write_tsv(ORA_shared, file.path(pathway_dir, "ORA_shared_pathways.tsv"))
+write_tsv(GSEA_shared, file.path(pathway_dir, "GSEA_shared_pathways.tsv"))
 ```
 
-## 9. Summary
+# 9. Summary
 
 ```{r}
-cat("Number of significant ORA pathways:", nrow(ORA_sig), "\n")
-cat("Number of significant ordered enrichment pathways:", nrow(GSEA_sig), "\n")
-
-cat("\nORA pathways shared across tissues:", nrow(ORA_shared), "\n")
+cat("Significant ORA pathways:", nrow(ORA_sig), "\n")
+cat("Significant ordered enrichment pathways:", nrow(GSEA_sig), "\n")
+cat("ORA pathways shared across tissues:", nrow(ORA_shared), "\n")
 cat("Ordered enrichment pathways shared across tissues:", nrow(GSEA_shared), "\n")
 ```

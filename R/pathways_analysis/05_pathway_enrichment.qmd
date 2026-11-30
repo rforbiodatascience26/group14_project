@@ -2,30 +2,29 @@
 title: "05_pathway_enrichment"
 format: html
 ---
-
 # 1. Load packages
 
 ```{r}
-library(tidyverse)
-library(gprofiler2)
-library(here)
+library("tidyverse")
+library("gprofiler2")
+library("here")
 ```
 
 # 2. Load annotated differential results
 
 ```{r}
-annotated_results <- read.delim(
+annotated_results <- read_tsv(
   here(
     "results",
     "pathways_analysis",
     "04_pathway_annotation",
     "annotated_differential_results.tsv"
-  ),
-  stringsAsFactors = FALSE
-)
-
-annotated_results <- annotated_results %>%
-  filter(!is.na(gene_id), gene_id != "")
+  )
+) %>%
+  filter(
+    !is.na(gene_id),
+    gene_id != ""
+  )
 
 required_columns <- c(
   "tissue", "protein_id", "gene_id",
@@ -72,19 +71,19 @@ dir.create(
 )
 ```
 
-# 5. Function to convert list columns for export
+# 5. Convert list columns for export
+
+Some enrichment results contain list columns. These are converted into character columns to facilitate exporting.
 
 ```{r}
 convert_list_columns <- function(df) {
-
   df %>%
     mutate(
       across(
         where(is.list),
-        ~ purrr::map_chr(
+        ~ map_chr(
           .x,
           function(x) {
-
             if (is.null(x)) {
               return(NA_character_)
             }
@@ -102,6 +101,8 @@ convert_list_columns <- function(df) {
 ```
 
 # 6. Prepare gene-level data for each tissue
+
+When multiple proteins map to the same gene, the protein with the largest absolute t-statistic is retained.
 
 ```{r}
 tissues <- unique(annotated_results$tissue)
@@ -144,7 +145,7 @@ for (tissue_name in tissues) {
 }
 ```
 
-## 6.1. Summary of mapped genes
+## 6.1 Summary of mapped genes
 
 ```{r}
 mapped_gene_summary <- tibble(
@@ -157,16 +158,18 @@ mapped_gene_summary <- tibble(
 
 mapped_gene_summary
 
-write.table(
+write_tsv(
   mapped_gene_summary,
-  file.path(output_dir, "mapped_gene_summary.tsv"),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  file.path(
+    output_dir,
+    "mapped_gene_summary.tsv"
+  )
 )
 ```
 
 # 7. Over-representation analysis (ORA)
+
+ORA is performed using genes with FDR < 0.05. The background consists of all mapped genes tested within each tissue.
 
 ```{r}
 ora_results <- list()
@@ -211,24 +214,24 @@ for (tissue_name in tissues) {
 }
 ```
 
-## 7.1. Combine and save ORA results
+## 7.1 Combine and save ORA results
 
 ```{r}
 ora_combined <- bind_rows(ora_results)
 
 if (nrow(ora_combined) > 0) {
 
-  write.table(
+  write_tsv(
     convert_list_columns(ora_combined),
-    file.path(output_dir, "ORA_all_tissues.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "ORA_all_tissues.tsv"
+    )
   )
 }
 ```
 
-## 7.2. Significant ORA results
+## 7.2 Significant ORA results
 
 ```{r}
 if (nrow(ora_combined) > 0) {
@@ -236,17 +239,17 @@ if (nrow(ora_combined) > 0) {
   ora_significant <- ora_combined %>%
     filter(significant == TRUE)
 
-  write.table(
+  write_tsv(
     convert_list_columns(ora_significant),
-    file.path(output_dir, "ORA_significant.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "ORA_significant.tsv"
+    )
   )
 }
 ```
 
-## 7.3. ORA summary
+## 7.3 ORA summary
 
 ```{r}
 if (nrow(ora_combined) > 0) {
@@ -268,17 +271,19 @@ if (nrow(ora_combined) > 0) {
 
 if (nrow(ora_summary) > 0) {
 
-  write.table(
+  write_tsv(
     ora_summary,
-    file.path(output_dir, "ORA_summary.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "ORA_summary.tsv"
+    )
   )
 }
 ```
 
 # 8. Ordered enrichment analysis
+
+All mapped genes are ranked according to their t-statistic. Ordered enrichment is performed using this ranked gene list.
 
 ```{r}
 ordered_results <- list()
@@ -322,24 +327,24 @@ for (tissue_name in tissues) {
 }
 ```
 
-## 8.1. Combine and save ordered enrichment results
+## 8.1 Combine and save ordered enrichment results
 
 ```{r}
 ordered_combined <- bind_rows(ordered_results)
 
 if (nrow(ordered_combined) > 0) {
 
-  write.table(
+  write_tsv(
     convert_list_columns(ordered_combined),
-    file.path(output_dir, "GSEA_all_tissues.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "GSEA_all_tissues.tsv"
+    )
   )
 }
 ```
 
-## 8.2. Significant ordered enrichment results
+## 8.2 Significant ordered enrichment results
 
 ```{r}
 if (nrow(ordered_combined) > 0) {
@@ -347,17 +352,17 @@ if (nrow(ordered_combined) > 0) {
   ordered_significant <- ordered_combined %>%
     filter(significant == TRUE)
 
-  write.table(
+  write_tsv(
     convert_list_columns(ordered_significant),
-    file.path(output_dir, "GSEA_significant.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "GSEA_significant.tsv"
+    )
   )
 }
 ```
 
-## 8.3. Ordered enrichment summary
+## 8.3 Ordered enrichment summary
 
 ```{r}
 if (nrow(ordered_combined) > 0) {
@@ -379,12 +384,12 @@ if (nrow(ordered_combined) > 0) {
 
 if (nrow(ordered_summary) > 0) {
 
-  write.table(
+  write_tsv(
     ordered_summary,
-    file.path(output_dir, "GSEA_summary.tsv"),
-    sep = "\t",
-    row.names = FALSE,
-    quote = FALSE
+    file.path(
+      output_dir,
+      "GSEA_summary.tsv"
+    )
   )
 }
 ```
@@ -403,12 +408,12 @@ gene_level_combined <- bind_rows(
   )
 )
 
-write.table(
+write_tsv(
   gene_level_combined,
-  file.path(output_dir, "gene_level_results.tsv"),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  file.path(
+    output_dir,
+    "gene_level_results.tsv"
+  )
 )
 ```
 
@@ -417,11 +422,16 @@ write.table(
 ```{r}
 saveRDS(
   background_genes,
-  file.path(output_dir, "background_genes.rds")
+  file.path(
+    output_dir,
+    "background_genes.rds"
+  )
 )
 ```
 
 # 11. Visualisation of ORA results
+
+The five most enriched terms per tissue are displayed.
 
 ```{r}
 if (nrow(ora_combined) > 0) {
@@ -459,7 +469,7 @@ if (nrow(ora_combined) > 0) {
     ) +
     labs(
       title = "Top enriched pathways across tissues (ORA)",
-      x = expression(-log[10](adjusted~p)),
+      x = expression(-log[10](p)),
       y = NULL,
       size = "Gene overlap"
     ) +
@@ -473,7 +483,10 @@ if (nrow(ora_combined) > 0) {
   p_ora
 
   ggsave(
-    file.path(output_dir, "ORA_top_pathways.png"),
+    file.path(
+      output_dir,
+      "ORA_top_pathways.png"
+    ),
     plot = p_ora,
     width = 14,
     height = 10,
@@ -483,6 +496,8 @@ if (nrow(ora_combined) > 0) {
 ```
 
 # 12. Visualisation of ordered enrichment results
+
+The five most enriched terms per tissue are displayed.
 
 ```{r}
 if (nrow(ordered_combined) > 0) {
@@ -520,7 +535,7 @@ if (nrow(ordered_combined) > 0) {
     ) +
     labs(
       title = "Top enriched pathways across tissues (Ordered enrichment)",
-      x = expression(-log[10](adjusted~p)),
+      x = expression(-log[10](p)),
       y = NULL,
       size = "Gene overlap"
     ) +
@@ -534,7 +549,10 @@ if (nrow(ordered_combined) > 0) {
   p_ordered
 
   ggsave(
-    file.path(output_dir, "GSEA_top_pathways.png"),
+    file.path(
+      output_dir,
+      "GSEA_top_pathways.png"
+    ),
     plot = p_ordered,
     width = 14,
     height = 10,
@@ -546,8 +564,6 @@ if (nrow(ordered_combined) > 0) {
 # 13. Final summary
 
 ```{r}
-cat("\nPathway enrichment completed.\n")
-
 cat(
   "ORA results:",
   ifelse(exists("ora_combined"), nrow(ora_combined), 0),

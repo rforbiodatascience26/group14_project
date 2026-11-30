@@ -14,13 +14,13 @@ library("here")
 
 # 2. Load data
 
-The prepared normalized proteomic datasets from the seven tissues are loaded. The datasets are combined into a single data frame, with a tissue identifier added to distinguish observations from each tissue.
+The prepared datasets are combined into one data frame, with a tissue identifier.
 
 ```{r}
 proteomics_aug <- readRDS(
   here(
     "data",
-    "05_pathways_analysis",
+    "pathways_analysis",
     "processed",
     "normalized_proteomics_prepared.rds"
   )
@@ -39,7 +39,7 @@ glimpse(proteomics_aug)
 ```{r}
 output_dir <- here(
   "results",
-  "05_pathways_analysis",
+  "pathways_analysis",
   "02_exploratory_analysis"
 )
 
@@ -54,7 +54,7 @@ dir.create(
 
 ## 4.1 Summary of protein abundance per tissue
 
-The mean, median and standard deviation of normalized protein abundance are calculated for each tissue.
+The mean, median and standard deviation of protein abundance are calculated for each tissue.
 
 ```{r}
 abundance_summary <- proteomics_aug |>
@@ -89,7 +89,7 @@ abundance_group_summary
 
 # 5. Missing values by experimental group
 
-Missing protein abundance values are quantified for each tissue and experimental group to assess data completeness and potential differences in missingness between groups.
+Missing values are calculated for each tissue and experimental group.
 
 ```{r}
 missing_plot_data <- proteomics_aug |>
@@ -120,9 +120,7 @@ p1 <- ggplot(
   )
 ) +
   geom_col() +
-  facet_wrap(
-    ~ tissue
-  ) +
+  facet_wrap(~ tissue) +
   theme_bw() +
   theme(
     axis.text.x = element_text(
@@ -141,23 +139,18 @@ p1
 
 # 6. Number of proteins detected per tissue
 
-The number of proteins with non-missing abundance values is calculated for each tissue to assess proteomic coverage across tissues.
-
 ```{r}
-protein_counts <- proteomics_aug |>
+protein_counts <- proteomics_aug %>%
   filter(
     !is.na(abundance)
-  ) |>
+  ) %>%
   distinct(
     tissue,
     protein_id
-  ) |>
-  group_by(
-    tissue
-  ) |>
-  summarise(
-    n_proteins = n(),
-    .groups = "drop"
+  ) %>%
+  count(
+    tissue,
+    name = "n_proteins"
   )
 
 protein_counts
@@ -234,7 +227,3 @@ write_tsv(
   )
 )
 ```
-
-## 7.5 Visualizations
-
-All exploratory plots are displayed directly within this Quarto report. They are not exported as separate PNG files, as they are primarily intended for exploratory analysis and quality control.

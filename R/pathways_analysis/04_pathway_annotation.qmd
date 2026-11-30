@@ -8,22 +8,21 @@ format: html
 ## 1.1 Load packages
 
 ```{r}
-library(tidyverse)
-library(here)
-library(gprofiler2)
+library("tidyverse")
+library("here")
+library("gprofiler2")
 ```
 
 # 2. Load differential analysis results
 
 ```{r}
-differential_results <- read.delim(
+differential_results <- read_tsv(
   here(
     "results",
     "pathways_analysis",
     "03_differential_analysis",
     "differential_results.tsv"
-  ),
-  stringsAsFactors = FALSE
+  )
 )
 
 glimpse(differential_results)
@@ -63,10 +62,8 @@ id_types <- tibble(
     )
   )
 
-print(
-  id_types %>%
-    count(id_type)
-)
+id_types %>%
+  count(id_type)
 ```
 
 # 4. Map protein identifiers to gene identifiers
@@ -131,7 +128,7 @@ mapping_summary <- tibble(
     mapping_percentage = 100 * mapped_ids / total_ids
   )
 
-print(mapping_summary)
+mapping_summary
 ```
 
 # 7. Merge annotation with differential results
@@ -161,7 +158,7 @@ annotation_summary <- annotated_results %>%
     .groups = "drop"
   )
 
-print(annotation_summary)
+annotation_summary
 ```
 
 # 8. Create output directory
@@ -185,59 +182,47 @@ dir.create(
 ## 9.1 Save protein annotation
 
 ```{r}
-write.table(
+write_tsv(
   protein_annotation,
-  file = file.path(
+  file.path(
     output_dir,
     "protein_annotation.tsv"
-  ),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  )
 )
 ```
 
 ## 9.2 Save annotated differential results
 
 ```{r}
-write.table(
+write_tsv(
   annotated_results,
-  file = file.path(
+  file.path(
     output_dir,
     "annotated_differential_results.tsv"
-  ),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  )
 )
 ```
 
 ## 9.3 Save annotation summary
 
 ```{r}
-write.table(
+write_tsv(
   annotation_summary,
-  file = file.path(
+  file.path(
     output_dir,
     "annotation_summary.tsv"
-  ),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  )
 )
 ```
 
 ## 9.4 Save identifier types
 
 ```{r}
-write.table(
+write_tsv(
   id_types,
-  file = file.path(
+  file.path(
     output_dir,
     "identifier_types.tsv"
-  ),
-  sep = "\t",
-  row.names = FALSE,
-  quote = FALSE
+  )
 )
 ```
