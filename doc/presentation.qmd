@@ -4,9 +4,10 @@ subtitle: "An analysis of MoTrPAC dataset"
 author: "Group 14"
 format:
   revealjs:
+    theme: simple
     embed-resources: true
     slide-number: true
-    center: false
+    css: styles.css
 ---
 
 ## Introduction
