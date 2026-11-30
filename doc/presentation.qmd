@@ -242,23 +242,6 @@ volcano_plot_gen(DEP_lung_results) +
 
 ```
 
-## Results- Pathways Analysis
-
-::::: columns
-::: {.column width="55%"}
-![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width="100%"}
-:::
-
-::: {.column width="45%"}
-![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width="100%"}
-:::
-:::::
-
-::: {style="font-size: 0.75em;"}
-- **651** pathways identified through Ordered enrichment vs **97** through ORA.
-- Ordered enrichment identified a particularly large number of pathways in kidney, lung and white adipose tissue.
-- **116 pathways** were recurrent across multiple tissues, alongside tissue-specific enrichment patterns.
-:::
 ## Results – Pathway Analysis: Overview
 
 ![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width=95%}
@@ -294,11 +277,11 @@ volcano_plot_gen(DEP_lung_results) +
 ## Results- Phosphoproteomics
 
 ::::: columns
-::: {.column width="50%"}
+::: {.column width="40%"}
 ![](../results/phosphoproteomics/tissue_overview.png)
 :::
 
-::: {.column width="50%"}
+::: {.column width="40%"}
 ![](../results/phosphoproteomics/tissue_overview_incr_decr.png)
 :::
 :::::
@@ -311,11 +294,11 @@ volcano_plot_gen(DEP_lung_results) +
 ## Results- Acetylproteomics
 
 ::::: columns
-::: {.column width="50%"}
+::: {.column width="40%"}
 ![](../results/acetylproteomics/significant_acetylsites.png)
 :::
 
-::: {.column width="50%"}
+::: {.column width="40%"}
 ![](../results/acetylproteomics/enrichment/enrichment_Liver.png)
 :::
 :::::
