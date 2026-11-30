@@ -98,6 +98,167 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ```
 
+---
+
+```{r}
+#| echo: FALSE
+#| out-width: "75%"
+#| fig-align: "center"
+library(here)
+knitr::include_graphics(here("doc/meta_processing.png"))
+```
+
+---
+
+```{r}
+#| echo: FALSE
+#| out-width: "75%"
+#| fig-align: "center"
+library(here)
+knitr::include_graphics(here("doc/formula.png"))
+knitr::include_graphics(here("doc/DEP_cortex.png"))
+```
+
+---
+
+The following volcano plots represent the distribution of the Log2FC of protein expression between endurance training and sedentarism (control) samples across different tissues:
+
+- Significance level used: 0.05 = Significance threshold
+- \|L2FC\| \> 0.2 considered a relevant biological signal = Fold-change threshold
+
+---
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+
+library(ggplot2)
+library(here)
+# load functions
+source(here("R","global_proteomics","00.functions_for_gp.R"))
+
+# Load results tables:
+dep_dir <- here("results", "global_proteomics", "Differential_expression_tables")
+
+DEP_white.a_results       <- readRDS(file.path(dep_dir, "DEP_white.a_results.rds"))
+DEP_lung_results          <- readRDS(file.path(dep_dir, "DEP_lung_results.rds"))
+DEP_liver_results         <- readRDS(file.path(dep_dir, "DEP_liver_results.rds"))
+DEP_kidney_results        <- readRDS(file.path(dep_dir, "DEP_kidney_results.rds"))
+DEP_heart_results         <- readRDS(file.path(dep_dir, "DEP_heart_results.rds"))
+DEP_gastronemius_results  <- readRDS(file.path(dep_dir, "DEP_gastronemius_results.rds"))
+DEP_cortex_results        <- readRDS(file.path(dep_dir, "DEP_cortex_results.rds"))
+```
+
+Heart
+
+```{r}
+#| echo: FALSE 
+#| message: FALSE
+#| warning: FALSE 
+# run plots 
+volcano_plot_gen(DEP_heart_results) +   
+  labs(title = "Heart - Endurance training vs. control")
+```
+
+---
+
+Liver
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+# run plots
+volcano_plot_gen(DEP_liver_results) +
+  labs(title = "Liver - Endurance training vs. control") 
+```
+
+---
+
+White adipose
+
+```{r}
+#| echo: FALSE 
+#| message: FALSE 
+#| warning: FALSE 
+# run plots 
+volcano_plot_gen(DEP_white.a_results)+   labs(title = "White adipose - Endurance training vs. control")
+```
+
+---
+
+Cortex
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+# run plots
+cortex_volc <-  volcano_plot_gen(DEP_cortex_results) +
+  labs(title = "Cortex - Endurance training vs. control")
+
+print(cortex_volc)
+```
+
+---
+
+Gastronemius
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+# run plots
+volcano_plot_gen(DEP_gastronemius_results) +
+  labs(title = "Gastronemius - Endurance training vs. control")
+
+```
+
+---
+
+Kidney
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+# run plots
+volcano_plot_gen(DEP_kidney_results) +
+  labs(title = "Kidney - Endurance training vs. control")
+```
+
+---
+
+Lungs
+
+```{r}
+#| echo: FALSE
+#| message: FALSE
+#| warning: FALSE
+# run plots
+volcano_plot_gen(DEP_lung_results) +
+  labs(title = "Lungs - Endurance training vs. control") 
+
+```
+
+## Results- Pathways Analysis
+
+::::: columns
+::: {.column width="55%"}
+![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width="100%"}
+:::
+
+::: {.column width="45%"}
+![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width="100%"}
+:::
+:::::
+
+::: {style="font-size: 0.75em;"}
+- **651** pathways identified through Ordered enrichment vs **97** through ORA.
+- Ordered enrichment identified a particularly large number of pathways in kidney, lung and white adipose tissue.
+- **116 pathways** were recurrent across multiple tissues, alongside tissue-specific enrichment patterns.
+:::
 ## Results – Pathway Analysis: Overview
 
 ![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width=95%}
