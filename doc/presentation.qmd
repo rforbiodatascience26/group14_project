@@ -148,6 +148,13 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ## Discussion
 
+- Endurance training elicited predominantly tissue-specific proteomic responses, with limited overlap and frequent differences in direction across tissues.
+- Pathway enrichment suggests that training-associated adaptations involve both shared biological processes and tissue-dependent responses.
 - Acetylation changes concentrate in liver and heart mitochondria; sites were not normalised to protein abundance, so part of this signal may reflect protein-level changes seen in global proteomics.
+- Limited significant phosphoproteomic changes may reflect the subtle nature of the response or limitations in statistical detection.
 
 ## Conclusion
+
+- Endurance training induced molecular adaptations across multiple tissues, but responses were largely tissue-specific.
+- Global proteomics and acetylproteomics revealed substantial changes, while phosphoproteomic differences were more limited.
+- Integrating protein abundance, phosphorylation and acetylation provides a broader view of the molecular adaptations to endurance training.
