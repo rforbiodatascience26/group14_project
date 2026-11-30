@@ -1,12 +1,22 @@
-# Explore acetylproteomics data, then correct the TMT plex (batch) effect
+---
+title: "05_explore_data"
+format: html
+---
 
+# 1. Setup
+
+```{r}
 library(tidyverse)
 library(here)
 library(pheatmap)
 
 source(here("R", "acetyl_prot", "99_func.R"))
+```
 
-# Reuse the table from 02 if it is already in the session
+# 2. Load augmented data
+
+```{r}
+# Reuse the table from 03 if it is already in the session
 if (!exists("acetyl_aug")) {
   acetyl_aug <- read_tsv(
     here("data", "03_dat_acetyl_aug.tsv"),
@@ -18,8 +28,11 @@ out_dir <- "results/acetylproteomics/eda"
 dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
 
 tissues <- unique(acetyl_aug$tissue)
+```
 
-# 1. Distribution of values
+# 3. Distribution of values
+
+```{r}
 p_dist <- ggplot(acetyl_aug, aes(x = acetylsite_abundance)) +
   geom_histogram(bins = 50, fill = "steelblue", color = "white") +
   facet_wrap(~tissue, scales = "free") +
@@ -35,7 +48,14 @@ ggsave(
   width = 12, height = 8, dpi = 300
 )
 
-# 2. Distribution by experimental group
+p_dist
+```
+
+Values are centred on zero in every tissue. Gastrocnemius and white adipose have a long negative tail.
+
+# 4. Distribution by experimental group
+
+```{r}
 p_group <- ggplot(
   acetyl_aug,
   aes(x = training_group, y = acetylsite_abundance, fill = training_group)
@@ -54,7 +74,12 @@ ggsave(
   width = 12, height = 8, dpi = 300
 )
 
-# 3. Sample variability
+p_group
+```
+
+# 5. Sample variability
+
+```{r}
 sample_variability <- acetyl_aug |>
   group_by(tissue, vial_label, training_group) |>
   summarise(
@@ -80,21 +105,27 @@ ggsave(
   here(out_dir, "sample_medians.png"), p_samples,
   width = 12, height = 8, dpi = 300
 )
+```
 
-# 4. Sample structure: correlation heatmaps (with clustering) and PCA
+All sample medians are zero after median-centring in 03.
 
+# 6. Sample structure
+
+Correlation heatmaps (with clustering) and PCA per tissue, on sites detected in at least 70% of samples; remaining gaps are filled with the site median.
+
+```{r}
 sample_groups <- sample_annotation(acetyl_aug)
 
-# Correlation heatmap and PCA per tissue
 plot_sample_structure <- function(data, label = "") {
   suffix <- if (label == "") "" else str_c("_", label)
   title_suffix <- if (label == "") "" else str_c(" (", label, ")")
+  plots <- list()
 
   for (tissue_name in tissues) {
     m <- site_matrix(data, tissue_name)
     file_tissue <- str_replace_all(tissue_name, " ", "_")
 
-    pheatmap(
+    p_cor <- pheatmap(
       cor(m, method = "pearson"),
       color = heat_colors,
       breaks = heat_breaks(1),
@@ -144,13 +175,29 @@ plot_sample_structure <- function(data, label = "") {
       p_pca,
       width = 8, height = 6, dpi = 300
     )
+
+    plots[[tissue_name]] <- list(correlation = p_cor, pca = p_pca)
   }
+
+  plots
 }
 
-# Before correction
-plot_sample_structure(acetyl_aug)
+structure_before <- plot_sample_structure(acetyl_aug)
+```
 
-# 5. Batch correction: centre each site within each plex (plots only)
+Before correction, samples cluster by TMT plex (Batch), most clearly in cortex:
+
+```{r}
+#| fig-width: 9
+#| fig-height: 8
+structure_before$Cortex$correlation
+```
+
+# 7. Batch correction
+
+Each site is centred within each plex. Every plex holds 2 animals of every group, so this removes the batch shift without removing the training effect. Corrected values are used for plots only; the differential model (06) runs on uncorrected data with batch as a term.
+
+```{r}
 acetyl_corrected <- acetyl_aug |>
   group_by(tissue, acetylsite_id, tmt_plex) |>
   mutate(
@@ -159,7 +206,28 @@ acetyl_corrected <- acetyl_aug |>
   ) |>
   ungroup()
 
-# After correction
-plot_sample_structure(acetyl_corrected, label = "batch-corrected")
+structure_after <- plot_sample_structure(
+  acetyl_corrected,
+  label = "batch-corrected"
+)
+```
 
-write_tsv(acetyl_corrected, here("data", "04_dat_acetyl_corrected.tsv"))
+After correction, the batch blocks are gone:
+
+```{r}
+#| fig-width: 9
+#| fig-height: 8
+structure_after$Cortex$correlation
+```
+
+In liver, white adipose and kidney, samples then split by sex:
+
+```{r}
+structure_after$Liver$pca
+```
+
+# 8. Save batch-corrected data
+
+```{r}
+write_tsv(acetyl_corrected, here("data", "05_dat_acetyl_corrected.tsv"))
+```

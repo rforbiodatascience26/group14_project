@@ -1,12 +1,22 @@
+---
+title: "01_load_data"
+format: html
+---
+
+# 1. Setup
+
+```{r}
 library(tidyverse)
 library(here)
+```
 
-# Load prot-ac data for all tissues with phenotype and plex; cached in data/01
+# 2. Define inputs
 
-raw_dir <- "data/_raw/proteomics-untargeted"
+Raw acetylproteomics files (ratio results and vial metadata) are read from `data/_raw`. The phenotype table is the MoTrPAC Data Hub file if present, otherwise the `PHENO` table from the MoTrPAC data package on GitHub.
+
+```{r}
 loaded_path <- here("data", "01_dat_acetyl_load.tsv")
 
-# Phenotype: Data Hub .txt if present, else the MoTrPAC GitHub package
 pheno_txt_path <- here(
   "data", "_raw", "motrpac_pass1b-06_pheno_viallabel_data_merged_v4.0.txt"
 )
@@ -25,12 +35,18 @@ tissues <- c(
 
 read_prot_ac <- function(tissue_code, kind) {
   here(
-    raw_dir, tissue_code, "prot-ac",
+    "data", "_raw",
     str_c("motrpac_pass1b-06_", tissue_code, "_prot-ac_", kind, "_v2.0.txt")
   ) |>
     read_tsv(show_col_types = FALSE)
 }
+```
 
+# 3. Load and join
+
+Each tissue's ratio table is pivoted to long format and joined with sex, group and TMT plex (batch). The result is cached in `data/01_dat_acetyl_load.tsv`; if that file exists, it is read instead.
+
+```{r}
 if (file.exists(loaded_path)) {
   acetyl_loaded <- read_tsv(
     loaded_path,
@@ -81,7 +97,6 @@ if (file.exists(loaded_path)) {
       dplyr::select(vial_label = viallabel, sex, study_group_timepoint)
   }
 
-  # TMT plex (batch) per sample
   batch <- metadata |>
     bind_rows(.id = "tissue") |>
     mutate(vial_label = as.character(vial_label)) |>
@@ -93,3 +108,13 @@ if (file.exists(loaded_path)) {
 
   write_tsv(acetyl_loaded, loaded_path)
 }
+```
+
+# 4. Check loaded data
+
+```{r}
+acetyl_loaded |>
+  count(tissue, name = "n_values")
+```
+
+The loaded table holds `r format(nrow(acetyl_loaded), big.mark = ",")` values from `r n_distinct(acetyl_loaded$tissue)` tissues.

@@ -1,9 +1,21 @@
-# Differential acetylation: Training vs Control (8 weeks), per tissue
+---
+title: "06_diff_analysis_acetyl"
+format: html
+---
 
+# 1. Setup
+
+```{r}
 library(tidyverse)
 library(here)
+```
 
-# Uncorrected data: batch is a model term. Reuse the table from 02 if present
+# 2. Load augmented data
+
+The model runs on normalised, not batch-corrected data: batch is a model term, so the model estimates the batch shift and accounts for its degrees of freedom.
+
+```{r}
+# Reuse the table from 03 if it is already in the session
 if (!exists("acetyl_aug")) {
   acetyl_aug <- read_tsv(
     here("data", "03_dat_acetyl_aug.tsv"),
@@ -13,7 +25,13 @@ if (!exists("acetyl_aug")) {
 
 out_dir <- "results/acetylproteomics"
 dir.create(here(out_dir), recursive = TRUE, showWarnings = FALSE)
+```
 
+# 3. Select 8-week samples
+
+Only Control and Training samples at 8 weeks are retained.
+
+```{r}
 acetyl_8weeks <- acetyl_aug |>
   filter(
     study_group_timepoint %in% c("Control - 8 weeks", "Training - 8 weeks")
@@ -26,8 +44,13 @@ acetyl_8weeks <- acetyl_aug |>
     sex = factor(sex),
     tmt_plex = factor(tmt_plex)
   )
+```
 
-# Per-site linear model; the condition coefficient is the log2FC
+# 4. Differential analysis
+
+A linear model is fitted per site and tissue: `abundance ~ condition + sex + tmt_plex`. Values are log2 ratios, so the condition coefficient is the log2FC. P-values are BH-adjusted per tissue. Each model term also gets an F-test (drop the term, compare with the full model).
+
+```{r}
 diff_acetyl_calc <- function(data) {
   data |>
     group_by(acetylsite_id) |>
@@ -58,7 +81,6 @@ diff_acetyl_calc <- function(data) {
       }),
       log2fc = map_dbl(coefs, 1),
       p_value = map_dbl(coefs, 2),
-      # F-test per term
       term_p = map(
         model,
         possibly(
@@ -75,15 +97,19 @@ diff_acetyl_calc <- function(data) {
     dplyr::select(acetylsite_id, log2fc, p_value, padj, term_p)
 }
 
-# Differential analysis per tissue
 diff_results_all <- acetyl_8weeks |>
   group_by(tissue) |>
   group_modify(function(data, key) {
     diff_acetyl_calc(data)
   }) |>
   ungroup()
+```
 
-# Term significance, BH per tissue and term
+# 5. Model term significance
+
+Term p-values are BH-adjusted per tissue and term.
+
+```{r}
 term_results <- diff_results_all |>
   dplyr::select(tissue, acetylsite_id, term_p) |>
   unnest(term_p) |>
@@ -98,17 +124,6 @@ term_results <- diff_results_all |>
   group_by(tissue, term) |>
   mutate(term_padj = p.adjust(term_p_value, method = "BH")) |>
   ungroup()
-
-# Site annotation
-site_annotation <- acetyl_8weeks |>
-  distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
-
-diff_results_all <- diff_results_all |>
-  dplyr::select(-term_p) |>
-  left_join(site_annotation, by = c("tissue", "acetylsite_id"))
-
-write_tsv(diff_results_all, here(out_dir, "differential_acetyl_results.tsv"))
-write_tsv(term_results, here(out_dir, "model_term_results.tsv"))
 
 term_summary <- term_results |>
   group_by(tissue, term) |>
@@ -137,7 +152,38 @@ ggsave(
   width = 8, height = 6, dpi = 300
 )
 
-# Significant sites
+plot_terms
+```
+
+```{r}
+batch_range <- term_summary |>
+  filter(term == "Batch") |>
+  pull(significant_percent) |>
+  range() |>
+  round()
+```
+
+Batch is significant for `r batch_range[1]`–`r batch_range[2]`% of sites in every tissue. Sex matters most in liver, white adipose and kidney; training mainly in liver and heart.
+
+# 6. Annotate and save results
+
+```{r}
+site_annotation <- acetyl_8weeks |>
+  distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
+
+diff_results_all <- diff_results_all |>
+  dplyr::select(-term_p) |>
+  left_join(site_annotation, by = c("tissue", "acetylsite_id"))
+
+write_tsv(diff_results_all, here(out_dir, "differential_acetyl_results.tsv"))
+write_tsv(term_results, here(out_dir, "model_term_results.tsv"))
+```
+
+# 7. Significant sites
+
+Sites are significant at FDR < 0.05.
+
+```{r}
 significant_proteins <- diff_results_all |>
   filter(!is.na(padj), padj < 0.05)
 
@@ -146,7 +192,6 @@ write_tsv(
   here(out_dir, "significant_acetyl_proteins.tsv")
 )
 
-# Number of significant sites and proteins per tissue
 significant_summary <- significant_proteins |>
   group_by(tissue) |>
   summarise(
@@ -160,8 +205,13 @@ significant_summary <- significant_proteins |>
 significant_summary
 
 write_tsv(significant_summary, here(out_dir, "significant_summary.tsv"))
+```
 
-# Volcano plots
+`r nrow(significant_proteins)` sites on `r n_distinct(significant_proteins$protein_id)` proteins are significant (`r sum(significant_proteins$log2fc > 0)` increased, `r sum(significant_proteins$log2fc < 0)` decreased), most of them in liver and heart.
+
+# 8. Volcano plots
+
+```{r}
 volcano_data <- diff_results_all |>
   filter(!is.na(padj)) |>
   mutate(
@@ -194,7 +244,12 @@ ggsave(
   width = 12, height = 8, dpi = 300
 )
 
-# Significant sites per tissue
+volcano_plot
+```
+
+# 9. Significant sites per tissue
+
+```{r}
 plot_significant <- ggplot(
   significant_summary,
   aes(x = tissue, y = significant_sites)
@@ -213,7 +268,12 @@ ggsave(
   width = 8, height = 6, dpi = 300
 )
 
-# Shared vs tissue-specific proteins
+plot_significant
+```
+
+# 10. Shared vs tissue-specific proteins
+
+```{r}
 shared_proteins <- significant_proteins |>
   filter(!is.na(protein_id)) |>
   distinct(tissue, protein_id, gene_symbol) |>
@@ -227,7 +287,6 @@ shared_proteins <- significant_proteins |>
 
 write_tsv(shared_proteins, here(out_dir, "shared_proteins.tsv"))
 
-# Proteins altered in more than one tissue
 shared_proteins |>
   filter(n_tissues > 1)
 
@@ -247,3 +306,8 @@ ggsave(
   here(out_dir, "shared_proteins.png"), plot_shared,
   width = 8, height = 7, dpi = 300
 )
+
+plot_shared
+```
+
+`r sum(shared_proteins$n_tissues > 1)` of `r nrow(shared_proteins)` proteins are significant in more than one tissue. `r shared_proteins$gene_symbol[1]` is shared most widely, in `r shared_proteins$n_tissues[1]` tissues (`r shared_proteins$tissues[1]`).

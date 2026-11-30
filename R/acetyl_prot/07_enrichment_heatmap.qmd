@@ -1,5 +1,13 @@
-# Pathway enrichment and heatmaps of significant acetylation sites
+---
+title: "07_enrichment_heatmap"
+format: html
+---
 
+# 1. Setup
+
+Bioconductor packages are installed if missing.
+
+```{r}
 bioc_packages <- c("ReactomePA", "org.Rn.eg.db", "qvalue")
 bioc_missing <- bioc_packages[
   !sapply(bioc_packages, requireNamespace, quietly = TRUE)
@@ -24,8 +32,14 @@ enrich_dir <- "results/acetylproteomics/enrichment"
 heatmap_dir <- "results/acetylproteomics/heatmaps"
 dir.create(here(enrich_dir), recursive = TRUE, showWarnings = FALSE)
 dir.create(here(heatmap_dir), recursive = TRUE, showWarnings = FALSE)
+```
 
-# Reuse the tables from 05 if they are already in the session
+# 2. Load data
+
+Differential results come from 06; heatmaps use the batch-corrected values from 05.
+
+```{r}
+# Reuse the tables from 05 and 06 if they are already in the session
 if (!exists("diff_results_all")) {
   diff_results_all <- read_tsv(
     here(res_dir, "differential_acetyl_results.tsv"),
@@ -35,10 +49,9 @@ if (!exists("diff_results_all")) {
 significant_proteins <- diff_results_all |>
   filter(!is.na(padj), padj < 0.05)
 
-# Heatmaps use batch-corrected values
 if (!exists("acetyl_corrected")) {
   acetyl_corrected <- read_tsv(
-    here("data", "04_dat_acetyl_corrected.tsv"),
+    here("data", "05_dat_acetyl_corrected.tsv"),
     col_types = cols(vial_label = col_character())
   )
 }
@@ -58,9 +71,15 @@ entrez_ids <- function(sites) {
     unique() |>
     as.character()
 }
+```
 
-# Reactome enrichment; background = proteins tested in that tissue
+# 3. Pathway enrichment
+
+Reactome over-representation analysis per tissue. The background is the proteins with a tested site in that tissue, not the whole genome, since acetylomes are rich in mitochondrial proteins.
+
+```{r}
 enrichment_results <- list()
+enrichment_plots <- list()
 
 for (t in unique(significant_proteins$tissue)) {
   genes <- entrez_ids(filter(significant_proteins, tissue == t))
@@ -81,10 +100,12 @@ for (t in unique(significant_proteins$tissue)) {
   )
 
   if (nrow(enrichment_table) > 0) {
+    enrichment_plots[[t]] <- dotplot(enrichment_results[[t]], showCategory = 15) +
+      ggtitle(paste("Functional enrichment -", t))
+
     ggsave(
       here(enrich_dir, file_name("enrichment", t, "png")),
-      dotplot(enrichment_results[[t]], showCategory = 15) +
-        ggtitle(paste("Functional enrichment -", t)),
+      enrichment_plots[[t]],
       width = 9,
       height = 7,
       dpi = 300
@@ -92,11 +113,30 @@ for (t in unique(significant_proteins$tissue)) {
   }
 }
 
-# Heatmaps of the 50 most significant sites per tissue
+enrichment_counts <- map_int(enrichment_results, function(x) {
+  nrow(as.data.frame(x))
+})
+
+enrichment_counts
+```
+
+Enriched pathways are found in `r str_c(names(enrichment_counts)[enrichment_counts > 0], collapse = " and ")`, dominated by mitochondrial metabolism:
+
+```{r}
+#| fig-width: 9
+#| fig-height: 7
+enrichment_plots$Liver
+```
+
+# 4. Heatmaps of the most significant sites
+
+The 50 most significant sites per tissue, z-scored per site on a fixed scale (|z| > 3 capped).
+
+```{r}
 sample_groups <- sample_annotation(corrected_8weeks)
 
-# Fixed z-score scale, |z| > 3 capped
 z_limit <- 3
+heatmaps <- list()
 
 for (t in unique(significant_proteins$tissue)) {
   top_sites <- significant_proteins |>
@@ -112,7 +152,7 @@ for (t in unique(significant_proteins$tissue)) {
   # pheatmap needs >= 2 rows
   if (nrow(m) < 2) next
 
-  pheatmap(
+  heatmaps[[t]] <- pheatmap(
     pmin(pmax(t(scale(t(m))), -z_limit), z_limit),
     color = heat_colors,
     breaks = heat_breaks(z_limit),
@@ -128,3 +168,12 @@ for (t in unique(significant_proteins$tissue)) {
     height = 10
   )
 }
+```
+
+Samples separate by group first and by sex second:
+
+```{r}
+#| fig-width: 10
+#| fig-height: 10
+heatmaps$Liver
+```
