@@ -167,6 +167,7 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 - **1,142** acetylation sites changed with training (FDR < 0.05), **87%** of them in liver, followed by heart.
 - Most changes were small, and **64%** were increases.
+- Batch (**16-37%** of sites) and sex (**35%** in liver) affected more sites than training, so training effects were adjusted for both.
 - Mitochondrial pathways (respiration, TCA cycle, fatty-acid oxidation) gained acetylation in liver and heart, while chromatin modifiers lost it in liver.
 - **HSP70 (Hspa1a)** acetylation increased in **5 of 7** tissues, the most widely shared response.
 
