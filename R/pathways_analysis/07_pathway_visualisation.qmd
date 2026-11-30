@@ -1,0 +1,215 @@
+---
+title: "07_pathway_visualisation"
+format: html
+---
+
+# 1. Load packages and data
+
+```{r}
+library(tidyverse)
+library(here)
+library(tidytext)
+
+output_dir <- here("results", "pathways_analysis", "05_pathway_enrichment")
+
+ora_results <- read_tsv(file.path(output_dir, "ORA_all_tissues.tsv"), show_col_types = FALSE)
+ordered_results <- read_tsv(file.path(output_dir, "GSEA_all_tissues.tsv"), show_col_types = FALSE)
+
+ora_significant <- ora_results %>% filter(significant)
+ordered_significant <- ordered_results %>% filter(significant)
+```
+
+# 2. Top 5 pathways per tissue
+
+```{r}
+plot_top_pathways <- function(data, title) {
+
+  data %>%
+    group_by(tissue) %>%
+    slice_min(p_value, n = 5, with_ties = FALSE) %>%
+    ungroup() %>%
+    mutate(
+      pathway = str_trunc(term_name, 35),
+      pathway = reorder_within(pathway, p_value, tissue)
+    ) %>%
+    ggplot(aes(x = -log10(p_value), y = pathway)) +
+    geom_col() +
+    facet_wrap(~tissue, scales = "free_y", ncol = 2) +
+    scale_y_reordered() +
+    labs(title = title, x = "-log10(p-value)", y = NULL) +
+    theme_bw() +
+    theme(
+      axis.text.y = element_text(size = 8),
+      axis.text.x = element_text(size = 8),
+      strip.text = element_text(size = 10)
+    )
+}
+```
+
+# 3. ORA top pathways
+
+```{r}
+ora_top_plot <- plot_top_pathways(
+  ora_significant,
+  "Top ORA pathways across tissues"
+)
+
+ora_top_plot
+
+ggsave(
+  file.path(output_dir, "ORA_top10_plot.png"),
+  ora_top_plot,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+
+# 4. Ordered enrichment top pathways
+
+```{r}
+ordered_top_plot <- plot_top_pathways(
+  ordered_significant,
+  "Top ordered enrichment pathways across tissues"
+)
+
+ordered_top_plot
+
+ggsave(
+  file.path(output_dir, "GSEA_top10_plot.png"),
+  ordered_top_plot,
+  width = 18,
+  height = 12,
+  dpi = 300
+)
+```
+
+# 5. Prepare heatmap data
+
+```{r}
+tissues_order <- c("cortex", "gastrocnemius", "heart", "kidney", "liver", "lung", "white_adipose")
+
+prepare_heatmap_data <- function(data) {
+
+  selected <- data %>%
+    group_by(source, term_id, term_name) %>%
+    summarise(
+      n_tissues = n_distinct(tissue),
+      best_p = min(p_value),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(n_tissues), best_p) %>%
+    slice_head(n = 30)
+
+  data %>%
+    semi_join(selected, by = c("source", "term_id", "term_name")) %>%
+    group_by(source, term_id, term_name, tissue) %>%
+    slice_min(p_value, n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    mutate(score = -log10(p_value))
+}
+```
+
+# 6. Plot heatmaps
+
+```{r}
+plot_heatmap <- function(data, title) {
+
+  heatmap_data <- prepare_heatmap_data(data) %>%
+    mutate(
+      pathway = paste(term_name, source, sep = " - "),
+      tissue = factor(tissue, levels = tissues_order)
+    )
+
+  ggplot(heatmap_data, aes(x = tissue, y = pathway, fill = score)) +
+    geom_tile() +
+    scale_fill_viridis_c(name = "-log10(p-value)") +
+    labs(title = title, x = "Tissue", y = "Pathway") +
+    theme_bw() +
+    theme(
+      axis.text.y = element_text(size = 8),
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    )
+}
+```
+
+# 7. ORA heatmap
+
+```{r}
+ora_heatmap <- plot_heatmap(
+  ora_significant,
+  "ORA pathway enrichment across tissues"
+)
+
+ora_heatmap
+
+ggsave(
+  file.path(output_dir, "ORA_heatmap.png"),
+  ora_heatmap,
+  width = 12,
+  height = 14,
+  dpi = 300
+)
+```
+
+# 8. Ordered enrichment heatmap
+
+```{r}
+ordered_heatmap <- plot_heatmap(
+  ordered_significant,
+  "Ordered enrichment across tissues"
+)
+
+ordered_heatmap
+
+ggsave(
+  file.path(output_dir, "GSEA_heatmap.png"),
+  ordered_heatmap,
+  width = 12,
+  height = 14,
+  dpi = 300
+)
+```
+
+# 9. Identify shared pathways
+
+```{r}
+ora_shared <- ora_significant %>%
+  group_by(source, term_id, term_name) %>%
+  summarise(
+    n_tissues = n_distinct(tissue),
+    tissues = paste(sort(unique(tissue)), collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  filter(n_tissues > 1) %>%
+  arrange(desc(n_tissues), term_name)
+
+ordered_shared <- ordered_significant %>%
+  group_by(source, term_id, term_name) %>%
+  summarise(
+    n_tissues = n_distinct(tissue),
+    tissues = paste(sort(unique(tissue)), collapse = ", "),
+    .groups = "drop"
+  ) %>%
+  filter(n_tissues > 1) %>%
+  arrange(desc(n_tissues), term_name)
+
+ora_shared
+ordered_shared
+```
+
+# 10. Save shared pathways
+
+```{r}
+write_tsv(ora_shared, file.path(output_dir, "ORA_shared_visualisation_summary.tsv"))
+write_tsv(ordered_shared, file.path(output_dir, "GSEA_shared_visualisation_summary.tsv"))
+```
+
+# 11. Summary
+
+```{r}
+cat("Significant ORA pathways:", nrow(ora_significant), "\n")
+cat("Significant ordered enrichment pathways:", nrow(ordered_significant), "\n")
+cat("Shared ORA pathways:", nrow(ora_shared), "\n")
+cat("Shared ordered enrichment pathways:", nrow(ordered_shared), "\n")
+```

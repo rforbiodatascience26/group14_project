@@ -1,0 +1,155 @@
+---
+title: "05_analysis02"
+format: html
+---
+
+## Second analysis, including statistical test to see the significance of the training effect.
+
+### Load libraries
+
+```{r}
+library("tidyverse")
+library("here")
+```
+
+### Load augmented data
+
+```{r}
+phospho_aug <- read_tsv(
+  here("data/03_dat_phospho_aug.tsv")
+)
+```
+
+### Select samples for 8 weeks
+
+```{r}
+phospho_8weeks <- phospho_aug |>
+  filter(
+    study_group_timepoint %in% c(
+      "Control - 8 weeks",
+      "Training - 8 weeks"
+    )
+  )
+```
+
+### Differential analysis
+
+```{r}
+phospho_results <- phospho_8weeks |>
+  group_by(
+    tissue,
+    protein_id,
+    gene_symbol,
+    ptm_id,
+    confident_site
+  ) |>
+  summarise(
+    control_mean = mean(
+      phosphosite_abundance[study_group_timepoint == "Control - 8 weeks"],
+      na.rm = TRUE
+    ),
+    training_mean = mean(
+      phosphosite_abundance[study_group_timepoint == "Training - 8 weeks"],
+      na.rm = TRUE
+    ),
+    p_value = tryCatch( # Apply trycatch so that if a value is missing the analysis won't stop
+      t.test(
+        phosphosite_abundance[study_group_timepoint == "Training - 8 weeks"],
+        phosphosite_abundance[study_group_timepoint == "Control - 8 weeks"]
+      )$p.value,
+      error = function(e) NA_real_
+    ),
+    .groups = "drop"
+  )
+```
+
+### Calculate FC and FDR
+
+```{r}
+phospho_results <- phospho_results |>
+  mutate(
+    log2FC = log2(
+      (training_mean + 1) / (control_mean + 1)
+    )
+  ) |>
+  group_by(tissue) |>
+  mutate(
+    FDR = p.adjust(
+      p_value,
+      method = "BH"
+    )
+  ) |>
+  ungroup()
+```
+
+### Identify and count significant phosphosites
+
+```{r}
+significant_phospho <- phospho_results |>
+  filter(
+    FDR < 0.05,
+    abs(log2FC) > 1
+  ) |>
+  mutate(
+    response = if_else(
+      log2FC > 0,
+      "Increased",
+      "Decreased"
+    )
+  )
+
+significant_phospho |>
+  count(
+    tissue,
+    response
+  )
+```
+
+We only obtain 1 phosphosite with significant change
+
+### Volcano plot for each tissue
+
+```{r}
+volcano_plot <- phospho_results |>
+  mutate(
+    neg_log10_FDR = -log10(
+      pmax(FDR, 1e-300)
+    ),
+    response = case_when(
+      FDR < 0.05 & log2FC > 1 ~ "Increased",
+      FDR < 0.05 & log2FC < -1 ~ "Decreased",
+      TRUE ~ "Not significant"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = log2FC,
+      y = neg_log10_FDR,
+      color = response
+    )
+  ) +
+  geom_point(alpha = 0.6) +
+  facet_wrap(~ tissue) +
+  labs(
+    title = "Differential phosphoproteomics",
+    x = "Log2 fold change",
+    y = "-Log10 FDR",
+    color = "Response"
+  ) +
+  theme_minimal()
+
+volcano_plot
+```
+
+### Save volcano plots
+
+```{r}
+ggsave(
+  filename = "volcano_plot.png",
+  plot = volcano_plot,
+  path = here("results/phosphoproteomics"),
+  width = 10,
+  height = 7,
+  dpi = 300
+)
+```

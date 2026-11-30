@@ -1,0 +1,107 @@
+---
+title: "03_describe_data"
+format: html
+---
+
+## Description of phosphoproteomics data
+
+### Load libraries
+
+```{r}
+library("tidyverse")
+library("here")
+```
+
+### Load augmented data
+
+```{r}
+phospho_aug <- read_tsv(
+  here("data/03_dat_phospho_aug.tsv")
+)
+```
+
+### Sample overview
+
+```{r}
+sample_overview <- phospho_aug |>
+  distinct(
+    tissue,
+    vial_label,
+    study_group_timepoint
+  ) |>
+  group_by(
+    tissue,
+    study_group_timepoint
+  ) |>
+  summarise(
+    n_samples = n(),
+    .groups = "drop"
+  )
+
+sample_overview
+```
+
+### See how many proteins are in each tissue
+
+```{r}
+
+phospho_overview <- phospho_aug |>
+  distinct(
+    tissue,
+    protein_id
+  ) |>
+  group_by(
+    tissue
+  ) |>
+  summarise(
+    n_proteins = n(),
+    .groups = "drop"
+  )
+
+phospho_overview
+```
+
+### Check how many missing values (NA) for each tissue
+
+```{r}
+missing_overview <- phospho_aug |>
+  group_by(
+    tissue
+  ) |>
+  summarise(
+    n_values = n(),
+    n_missing = sum(
+      is.na(phosphosite_abundance)
+    ),
+    .groups = "drop"
+  ) |>
+  mutate(
+    missing_percent =
+      n_missing / n_values * 100
+  )
+
+missing_overview
+```
+
+### Check the missing values per group
+
+```{r}
+missing_by_group <- phospho_aug |>
+  group_by(
+    tissue,
+    study_group_timepoint
+  ) |>
+  summarise(
+    n_values = n(),
+    n_missing = sum(
+      is.na(phosphosite_abundance)
+    ),
+    .groups = "drop"
+  ) |>
+  mutate(
+    missing_percent =
+      n_missing / n_values * 100
+  )
+
+missing_by_group
+```

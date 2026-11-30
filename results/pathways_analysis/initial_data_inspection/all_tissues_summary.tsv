@@ -1,0 +1,8 @@
+tissue	ratio_rows	ratio_columns	rii_columns	metadata_rows	metadata_columns
+t53-cortex	11917	69	74	66	3
+t55-gastrocnemius	6608	69	74	66	3
+t58-heart	7851	69	74	66	3
+t59-kidney	10359	69	74	66	3
+t66-lung	11499	69	74	66	3
+t68-liver	9025	69	74	66	3
+t70-white-adipose	10645	69	74	66	3

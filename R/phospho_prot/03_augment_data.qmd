@@ -1,0 +1,46 @@
+---
+title: "02_augment_data"
+format: html
+---
+
+### Load libraries
+```{r}
+library("tidyverse")
+library("here")
+```
+
+### Load clean data
+```{r}
+phospho_clean <- read_tsv(
+  here("data/02_dat_phospho_clean.tsv")
+)
+```
+
+### Add analysis variables
+```{r}
+phospho_aug <- phospho_clean |>
+  mutate(
+    training_group = case_when(
+      study_group_timepoint == "Control - 8 weeks" ~ "Control",
+      study_group_timepoint == "Training - 1 week" ~ "Training",
+      study_group_timepoint == "Training - 2 weeks" ~ "Training",
+      study_group_timepoint == "Training - 4 weeks" ~ "Training",
+      study_group_timepoint == "Training - 8 weeks" ~ "Training"
+    )
+  )
+
+phospho_aug |>
+  distinct(
+    study_group_timepoint,
+    training_group
+  )
+```
+
+### Save augmented data
+```{r}
+write_tsv(
+  phospho_aug,
+  here("data/03_dat_phospho_aug.tsv")
+)
+```
+

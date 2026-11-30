@@ -1,26 +1,131 @@
 ---
-title: "Lab X Assignment: Group 14"
-format: revealjs
-editor: visual
-author:
-  - name: Mireia Rivas Bermúdez - s263509
-  - name: Lukas Beržinis - s263503
-  - name: Amanda Espinas Novau - s263508
-  - name: Marta Taboada Ramírez - s263518
-  - name: Carla Ruedas - s251157
+title: "Multi-tissue proteomic adaptations to endurance exercise training"
+subtitle: "An analysis of MoTrPAC dataset"
+author: "Group 14"
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+    center: false
 ---
 
-## Header
+## Introduction
 
-Content
+### Background
 
-## Bullets
+- Endurance training induces molecular adaptations throughout the body
+- Different tissues may respond through distinct molecular mechanisms
+- Protein abundance and post-translational modifications provide complementary insights into these adaptations
 
-- Point 1
-- Point 2
+### Our project
 
-## Code
+- Male and female adult rats (6 months)
+- Sedentary controls vs 8 weeks of endurance training
+- Seven tissues
+- Three molecular layers:
+  - Global proteomics
+  - Phosphoproteomics
+  - Acetylproteomics
+
+### Research question
+
+How does endurance training affect protein abundance and post-translational modifications across different tissues?
+
+## Materials & Methods
+
+- **Dataset**: Endurance training in young adult rats (https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
+
+- Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
+
+------------------------------------------------------------------------
+
+- Workflow:
+
+  - Load data
+    - raw proteomics counts
+    - metadata raw
+    - Metadata\_ Dict
+  - Clean data and metadata
+    - Filter samples to work with
+    - Clean counts data
+    - Determine confounding variables (Sex, Batch)
+    - Reduced metadata with samples and variables of interest
+
+  ------------------------------------------------------------------------
+
+  - Data analysis:
+    - **Global proteomics analysis:** Differences in protein expression between condition across tissues
+    - **Phosphoproteomics analysis:** Differences in protein phosphorilation profiles between conditions across tissues.
+    - **Acetylproteomics analysis:** Differences in acetylation profiles between conditions across tissues.
+
+## Results- Global Proteomics
+
+- Experimental results of Untargeted TMT-Labeled LC-MS/MS
 
 ```{r}
-1 + 1
+#| echo: FALSE
+#| out-width: "75%"
+#| fig-align: "center"
+library(here)
+knitr::include_graphics(here("doc/TMT_prot.png"))
+
 ```
+
+## Results- Pathways Analysis
+
+::::: columns
+::: {.column width="55%"}
+![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width=100%}
+:::
+
+::: {.column width="45%"}
+![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=100%}
+:::
+:::::
+
+<div style="font-size: 0.75em;">
+
+- **651** pathways identified through Ordered enrichment vs **97** through ORA.
+- Ordered enrichment identified a particularly large number of pathways in kidney, lung and white adipose tissue.
+- **116 pathways** were recurrent across multiple tissues, alongside tissue-specific enrichment patterns.
+
+</div>
+
+## Results- Cross-tissue proteomic response
+
+::::: columns
+::: {.column width="50%"}
+![](../results/global_proteomics/tissue_specific_plot.png)
+:::
+
+::: {.column width="50%"}
+![](../results/global_proteomics/direction_plot.png)
+:::
+:::::
+
+- **93.8%** of significant proteins were significant in only one tissue
+- White adipose tissue and heart showed the highest numbers of tissue-specific responses
+- **77.5%** of shared proteins showed different directions of effect across tissues
+
+## Results- Phosphoproteomics
+
+::::: columns
+::: {.column width="50%"}
+![](../results/phosphoproteomics/tissue_overview.png)
+:::
+
+::: {.column width="50%"}
+![](../results/phosphoproteomics/tissue_overview_incr_decr.png)
+:::
+:::::
+
+- Very few statistically significant changes were detected.
+- The gastrocnemius and white adipose tissue exhibit the largest mean absolute changes in phosphosite abundance following training.
+- The balance between increased and decreased phosphosites varies across tissues.
+- Gastrocnemius, kidney and white adipose show a predominance of increased phosphosites, whereas heart exhibits a marked predominance of decreased phosphosites.
+
+## Results- Acetylproteomics
+
+## Discussion
+
+## Conclusion

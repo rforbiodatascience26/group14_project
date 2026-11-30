@@ -32,6 +32,11 @@
     # key___intervention == 3
     # study_group_timepoint == "Training - 8 weeks"
 
+
+# Loading the metadata:
+meta_vial_label <- read_tsv(here("data/_raw/motrpac_pass1b-06_pheno_viallabel_data_merged_v4.0.txt"))
+meta_dict <- read_tsv(here("data/_raw/motrpac_pass1b-06_pheno_dictionary_merged_v4.0.txt"))
+
 clean_metadata_table <- meta_vial_label |> 
   filter((
     key___intervention == 3 & study_group_timepoint == "Control - 8 weeks")
