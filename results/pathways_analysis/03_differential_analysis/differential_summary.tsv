@@ -1,8 +1,8 @@
-"tissue"	"proteins_tested"	"significant_proteins"	"upregulated"	"downregulated"
-"cortex"	10255	33	20	13
-"gastrocnemius"	5311	835	520	315
-"heart"	6547	869	494	375
-"kidney"	9104	207	88	119
-"liver"	7594	1197	627	570
-"lung"	10108	107	60	47
-"white_adipose"	9069	611	387	224
+tissue	proteins_tested	significant_proteins	upregulated	downregulated
+cortex	10255	33	20	13
+gastrocnemius	5311	835	520	315
+heart	6547	869	494	375
+kidney	9104	207	88	119
+liver	7594	1197	627	570
+lung	10108	107	60	47
+white_adipose	9069	611	387	224

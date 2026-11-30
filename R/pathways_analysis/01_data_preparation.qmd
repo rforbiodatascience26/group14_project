@@ -14,7 +14,7 @@ library("here")
 
 # 2. Load metadata
 
-The phenotype dataset contains information about the samples, including their sex and study group. This metadata will be used to identify the Control and Training samples included in the analysis.
+The phenotype dataset contains information about sample sex and study group.
 
 ```{r}
 phenotype <- read_tsv(
@@ -29,8 +29,6 @@ phenotype <- read_tsv(
 
 glimpse(phenotype)
 
-names(phenotype)
-
 table(
   phenotype$study_group_timepoint,
   useNA = "ifany"
@@ -44,7 +42,7 @@ table(
 
 # 3. Create clean metadata
 
-The phenotype dataset is filtered to retain only samples corresponding to the Control and Training groups at 8 weeks. The relevant sample identifiers, sex and study group information are extracted.
+Only Control and Training samples at 8 weeks are selected.
 
 ```{r}
 clean_metadata_table <- phenotype %>%
@@ -70,23 +68,14 @@ clean_metadata_table <- phenotype %>%
   ) %>%
   distinct()
 
-glimpse(clean_metadata_table)
-
-table(clean_metadata_table$condition)
-
-table(
-  clean_metadata_table$sex,
-  useNA = "ifany"
-)
-
+# Inspect metadata
 clean_metadata_table %>%
   count(condition, sex)
 
+# Check duplicated sample IDs
 sum(
   duplicated(clean_metadata_table$vial_ID)
 )
-
-head(clean_metadata_table$vial_ID)
 ```
 
 # 4. Load normalized proteomic data
@@ -140,10 +129,6 @@ normalized_data <- map(
 
 ```{r}
 map(normalized_data, dim)
-
-map(normalized_data, ncol)
-
-map(normalized_data, nrow)
 ```
 
 # 6. Inspect normalized data structure
@@ -152,15 +137,6 @@ map(normalized_data, nrow)
 glimpse(normalized_data$cortex)
 
 head(normalized_data$cortex)
-
-tail(normalized_data$cortex)
-
-names(normalized_data$cortex)
-
-head(
-  normalized_data$cortex$viallabel,
-  10
-)
 
 normalized_data$cortex %>%
   filter(
@@ -180,25 +156,18 @@ map(
   ~ sum(is.na(.x))
 )
 
-# Inspect missing values in cortex
-normalized_data$cortex %>%
-  summarise(
-    across(
-      everything(),
-      ~ sum(is.na(.x))
+# Check duplicated sample IDs
+map(
+  normalized_data,
+  ~ sum(
+    duplicated(
+      .x$viallabel[
+        !.x$viallabel %in% c("pid", "bid")
+      ]
     )
   )
 
-# Check duplicated sample identifiers
-normalized_data$cortex %>%
-  filter(
-    !viallabel %in% c("pid", "bid")
-  ) %>%
-  summarise(
-    duplicated_ids = sum(
-      duplicated(viallabel)
-    )
-  )
+)
 
 # Inspect special rows across tissues
 map(
@@ -233,16 +202,11 @@ sample_info_normalized <- map(
 
   }
 )
-
-map(
-  sample_info_normalized,
-  glimpse
-)
 ```
 
 # 9. Prepare normalized proteomic data
 
-The normalized datasets are transformed into long format. Protein identifiers, sample identifiers and abundance values are extracted, and the data are joined with the cleaned phenotype metadata and sample information.
+The datasets are converted to long format and joined with the metadata and sample information..
 
 ```{r}
 normalized_long <- map2(
@@ -250,20 +214,16 @@ normalized_long <- map2(
   sample_info_normalized,
   function(df, sample_info) {
 
-    protein_data <- df %>%
+    df %>%
       filter(
         !viallabel %in% c("pid", "bid")
       ) %>%
-      rename(
-        protein_id = viallabel
-      ) %>%
+      rename(protein_id = viallabel) %>%
       pivot_longer(
         cols = -protein_id,
         names_to = "vial_ID",
         values_to = "abundance"
-      )
-
-    protein_data %>%
+      ) %>%
       inner_join(
         clean_metadata_table,
         by = "vial_ID"
@@ -281,18 +241,15 @@ normalized_long <- map2(
 
 ```{r}
 # Inspect dimensions
-map(
-  normalized_long,
-  dim
-)
+map(normalized_long, dim)
 
-# Count unique samples
+# Count samples
 map(
   normalized_long,
   ~ n_distinct(.x$vial_ID)
 )
 
-# Count unique proteins
+# Count proteins
 map(
   normalized_long,
   ~ n_distinct(.x$protein_id)
@@ -319,26 +276,13 @@ map(
   ~ sum(is.na(.x$abundance))
 )
 
-# Inspect missing values by condition
+# Missing values by condition
 map(
   normalized_long,
   ~ .x %>%
     group_by(condition) %>%
     summarise(
       missing_values = sum(is.na(abundance)),
-      total_values = n(),
-      .groups = "drop"
-    )
-)
-
-# Inspect protein and sample counts by condition
-map(
-  normalized_long,
-  ~ .x %>%
-    group_by(condition) %>%
-    summarise(
-      n_proteins = n_distinct(protein_id),
-      n_samples = n_distinct(vial_ID),
       .groups = "drop"
     )
 )
@@ -360,7 +304,7 @@ dir.create(
   showWarnings = FALSE
 )
 
-# Save normalized proteomic data
+# Save prepared data
 write_rds(
   normalized_long,
   file.path(
@@ -369,7 +313,7 @@ write_rds(
   )
 )
 
-# Save cleaned metadata
+# Save metadata
 write_tsv(
   clean_metadata_table,
   file.path(
