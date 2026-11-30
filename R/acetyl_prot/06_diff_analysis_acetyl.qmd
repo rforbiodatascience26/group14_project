@@ -1,6 +1,11 @@
 ---
 title: "06_diff_analysis_acetyl"
-format: html
+format:
+  html:
+    embed-resources: true
+editor: visual
+author:
+  - name: Lukas Beržinis - s263503
 ---
 
 # 1. Setup

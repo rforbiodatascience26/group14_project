@@ -1,6 +1,11 @@
 ---
 title: "07_enrichment_heatmap"
-format: html
+format:
+  html:
+    embed-resources: true
+editor: visual
+author:
+  - name: Lukas Beržinis - s263503
 ---
 
 # 1. Setup
