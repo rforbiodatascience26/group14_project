@@ -108,7 +108,7 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ## Results – Pathway Analysis: Cross-tissue Patterns
 
-![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=115%}
+![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=150%}
 
 - **116 pathways** were recurrent across multiple tissues.
 - Enrichment patterns also revealed tissue-specific biological processes.
