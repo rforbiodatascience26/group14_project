@@ -86,8 +86,8 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 <div style="font-size: 0.75em;">
 
 - **651** pathways identified through Ordered enrichment vs **97** through ORA.
-- Kidney, white adipose tissue and lung showed the highest number of significant pathways through Ordered enrichment.
-- **116 pathways** were shared across tissues, alongside tissue-specific responses.
+- Ordered enrichment identified a particularly large number of pathways in kidney, lung and white adipose tissue.
+- **116 pathways** were recurrent across multiple tissues, alongside tissue-specific enrichment patterns.
 
 </div>
 
