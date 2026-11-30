@@ -4,19 +4,29 @@ subtitle: "An analysis of MoTrPAC dataset"
 author: "Group 14"
 format:
   revealjs:
+    width: 1280
+    height: 720
     theme: simple
     embed-resources: true
     slide-number: true
     css: styles.css
 ---
 
-## Introduction
+## Introduction {.smaller}
+
+:::: {.columns}
+
+::: {.column width="50%"}
 
 ### Background
 
 - Endurance training induces molecular adaptations throughout the body
 - Different tissues may respond through distinct molecular mechanisms
 - Protein abundance and post-translational modifications provide complementary insights into these adaptations
+
+:::
+
+::: {.column width="50%"}
 
 ### Our project
 
@@ -28,36 +38,52 @@ format:
   - Phosphoproteomics
   - Acetylproteomics
 
+:::
+
+::::
+
 ### Research question
 
 How does endurance training affect protein abundance and post-translational modifications across different tissues?
 
 ## Materials & Methods
 
-- **Dataset**: Endurance training in young adult rats (https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
+::: {.columns}
 
-- Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
+::: {.column width="35%"}
 
-------------------------------------------------------------------------
+### Dataset
 
-- Workflow:
+- Endurance training in young adult rats
+- MoTrPAC dataset
 
-  - Load data
-    - raw proteomics counts
-    - metadata raw
-    - Metadata\_ Dict
+
+
+**Experimental conditions:**
+ Control (8 weeks) vs Endurance Training (8 weeks)
+
+[MoTrPAC dataset](https://motrpac-data.org/data-download/file-browser/quant-id/rat-training-06/c2.0)
+
+:::
+
+::: {.column width="65%"}
+
+### Workflow
+
+- **1. Data preparation**
+  - Load raw proteomics data and metadata
   - Clean data and metadata
-    - Filter samples to work with
-    - Clean counts data
-    - Determine confounding variables (Sex, Batch)
-    - Reduced metadata with samples and variables of interest
+  - Filter samples
+  - Identify confounding variables (sex and batch)
 
-  ------------------------------------------------------------------------
+- **2. Data analysis**
+  - Global proteomics: Differences in protein expression between conditions across tissues.
+  - Phosphoproteomics: Differences in protein phosphorylation profiles between conditions across tissues.
+  - Acetylproteomics: Differences in acetylation profiles between conditions across tissues.
 
-  - Data analysis:
-    - **Global proteomics analysis:** Differences in protein expression between condition across tissues
-    - **Phosphoproteomics analysis:** Differences in protein phosphorilation profiles between conditions across tissues.
-    - **Acetylproteomics analysis:** Differences in acetylation profiles between conditions across tissues.
+:::
+
+:::
 
 ## Results- Global Proteomics
 
