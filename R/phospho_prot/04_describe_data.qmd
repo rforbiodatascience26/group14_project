@@ -1,18 +1,28 @@
+---
+title: "03_describe_data"
+format: html
+---
 
-# Describe Data
+## Description of phosphoproteomics data
 
-## Load library
+### Load libraries
 
+```{r}
 library("tidyverse")
+library("here")
+```
 
-## Load augmented data (03)
+### Load augmented data
 
+```{r}
 phospho_aug <- read_tsv(
-  "data/03_dat_phospho_aug.tsv"
+  here("data/03_dat_phospho_aug.tsv")
 )
+```
 
-## Sample overview
+### Sample overview
 
+```{r}
 sample_overview <- phospho_aug |>
   distinct(
     tissue,
@@ -29,8 +39,11 @@ sample_overview <- phospho_aug |>
   )
 
 sample_overview
+```
 
-## see how many proteins are in each tissue
+### See how many proteins are in each tissue
+
+```{r}
 
 phospho_overview <- phospho_aug |>
   distinct(
@@ -46,9 +59,11 @@ phospho_overview <- phospho_aug |>
   )
 
 phospho_overview
+```
 
-## check how many missing values (NA) for each tissue
+### Check how many missing values (NA) for each tissue
 
+```{r}
 missing_overview <- phospho_aug |>
   group_by(
     tissue
@@ -66,9 +81,11 @@ missing_overview <- phospho_aug |>
   )
 
 missing_overview
+```
 
-## Check the missing values per group
+### Check the missing values per group
 
+```{r}
 missing_by_group <- phospho_aug |>
   group_by(
     tissue,
@@ -87,3 +104,4 @@ missing_by_group <- phospho_aug |>
   )
 
 missing_by_group
+```

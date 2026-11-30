@@ -1,18 +1,25 @@
-# Clean Data
+---
+title: "01_clean_data"
+format: html
+---
 
-## Load Libraries
-
+### Load libraries
+```{r}
 library("tidyverse")
+library("here")
+```
 
-
-## Load Data
-
+### Load data
+```{r}
 phospho_loaded <- read_tsv(
   "data/01_dat_phospho_load.tsv"
 )
 
 glimpse(phospho_loaded)
+```
 
+### Clean data and select variables 
+```{r}
 phospho_clean <- phospho_loaded |>
   mutate(
     vial_label = as.character(vial_label)
@@ -24,7 +31,7 @@ phospho_clean <- phospho_loaded |>
 glimpse(phospho_clean)
 
 phenotype_data <- read_tsv(
-  "data/_raw/motrpac_pass1b-06_pheno_viallabel_data_merged_v4.0.txt"
+  here("data/_raw/motrpac_pass1b-06_pheno_viallabel_data_merged_v4.0.txt")
 )
 
 phenotype_selected <- phenotype_data |>
@@ -52,9 +59,13 @@ phospho_clean |>
   distinct(
     vial_label
   )
+```
 
-## Save clean data
+### Save clean data
+```{r}
 write_tsv(
   phospho_clean,
   "data/02_dat_phospho_clean.tsv"
 )
+```
+

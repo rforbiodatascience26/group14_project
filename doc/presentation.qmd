@@ -92,16 +92,18 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ::::: columns
 ::: {.column width="50%"}
-![](../results/phosphoproteomics/significant_phosphosites.png)
+![](../results/phosphoproteomics/tissue_overview.png)
 :::
 
 ::: {.column width="50%"}
-![](../results/phosphoproteomics/volcano_plots.png)
+![](../results/phosphoproteomics/tissue_overview_incr_decr.png)
 :::
 :::::
 
-- Significant changes in protein phosphorylation are detected across all studied tissues.
-- The highest number of significant phosphosites is found in White Adipose, followed by Heart and Liver.
+- Very few statistically significant changes were detected.
+- The gastrocnemius and white adipose tissue exhibit the largest mean absolute changes in phosphosite abundance following training.
+- The balance between increased and decreased phosphosites varies across tissues.
+- Gastrocnemius, kidney and white adipose show a predominance of increased phosphosites, whereas heart exhibits a marked predominance of decreased phosphosites.
 
 ## Results- Acetylproteomics
 
