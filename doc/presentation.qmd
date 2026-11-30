@@ -108,8 +108,6 @@ library(here)
 knitr::include_graphics(here("doc/meta_processing.png"))
 ```
 
----
-
 ```{r}
 #| echo: FALSE
 #| out-width: "75%"
@@ -161,8 +159,6 @@ volcano_plot_gen(DEP_heart_results) +
   labs(title = "Heart - Endurance training vs. control")
 ```
 
----
-
 Liver
 
 ```{r}
@@ -174,7 +170,7 @@ volcano_plot_gen(DEP_liver_results) +
   labs(title = "Liver - Endurance training vs. control") 
 ```
 
----
+--- 
 
 White adipose
 
@@ -186,61 +182,6 @@ White adipose
 volcano_plot_gen(DEP_white.a_results)+   labs(title = "White adipose - Endurance training vs. control")
 ```
 
----
-
-Cortex
-
-```{r}
-#| echo: FALSE
-#| message: FALSE
-#| warning: FALSE
-# run plots
-cortex_volc <-  volcano_plot_gen(DEP_cortex_results) +
-  labs(title = "Cortex - Endurance training vs. control")
-
-print(cortex_volc)
-```
-
----
-
-Gastronemius
-
-```{r}
-#| echo: FALSE
-#| message: FALSE
-#| warning: FALSE
-# run plots
-volcano_plot_gen(DEP_gastronemius_results) +
-  labs(title = "Gastronemius - Endurance training vs. control")
-
-```
-
----
-
-Kidney
-
-```{r}
-#| echo: FALSE
-#| message: FALSE
-#| warning: FALSE
-# run plots
-volcano_plot_gen(DEP_kidney_results) +
-  labs(title = "Kidney - Endurance training vs. control")
-```
-
----
-
-Lungs
-
-```{r}
-#| echo: FALSE
-#| message: FALSE
-#| warning: FALSE
-# run plots
-volcano_plot_gen(DEP_lung_results) +
-  labs(title = "Lungs - Endurance training vs. control") 
-
-```
 
 ## Results – Pathway Analysis: Overview
 
