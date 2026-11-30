@@ -6,6 +6,7 @@ format:
   revealjs:
     embed-resources: true
     slide-number: true
+    center: false
 ---
 
 ## Introduction
@@ -72,21 +73,23 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 
 ## Results- Pathways Analysis
 
-
 ::::: columns
-::: {.column width="50%"}
-![](../results/pathways_analysis/06_pathway_counts.png)
+::: {.column width="55%"}
+![](../results/pathways_analysis/05_pathway_enrichment/pathway_counts.png){width=100%}
 :::
 
-::: {.column width="50%"}
-![](../results/pathways_analysis/07_ordered_heatmap.png)
+::: {.column width="45%"}
+![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=100%}
 :::
 :::::
 
-- **651** pathways were significantly enriched using ordered enrichment, compared with **97** identified by ORA.
-- Kidney, white adipose tissue and lung showed the highest number of significant pathways through ordered enrichment.
-- **116 pathways** were shared across multiple tissues, highlighting overlapping molecular responses to endurance training.
-- Pathway enrichment revealed both tissue-specific and shared biological responses.
+<div style="font-size: 0.75em;">
+
+- **651** pathways identified through Ordered enrichment vs **97** through ORA.
+- Kidney, white adipose tissue and lung showed the highest number of significant pathways through Ordered enrichment.
+- **116 pathways** were shared across tissues, alongside tissue-specific responses.
+
+</div>
 
 ## Results- Cross-tissue proteomic response
 
