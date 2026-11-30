@@ -111,7 +111,7 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 ![](../results/pathways_analysis/05_pathway_enrichment/GSEA_heatmap.png){width=150%}
 
 - **116 pathways** were recurrent across multiple tissues.
-- Enrichment patterns also revealed tissue-specific biological processes.
+- Shared enrichment included stress-response and chaperone-related pathways, alongside tissue-specific patterns.
 
 
 ## Results- Cross-tissue proteomic response
