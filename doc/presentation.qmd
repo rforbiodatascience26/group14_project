@@ -36,7 +36,7 @@ How does endurance training affect protein abundance and post-translational modi
 
 - Experimental conditions: Control (8 weeks) vs Endurance Training (8 weeks)
 
----
+------------------------------------------------------------------------
 
 - Workflow:
 
@@ -50,7 +50,7 @@ How does endurance training affect protein abundance and post-translational modi
     - Determine confounding variables (Sex, Batch)
     - Reduced metadata with samples and variables of interest
 
-  ---
+  ------------------------------------------------------------------------
 
   - Data analysis:
     - **Global proteomics analysis:** Differences in protein expression between condition across tissues
@@ -71,6 +71,22 @@ knitr::include_graphics(here("doc/TMT_prot.png"))
 ```
 
 ## Results- Pathways Analysis
+
+
+::::: columns
+::: {.column width="50%"}
+![](../results/pathways_analysis/06_pathway_counts.png)
+:::
+
+::: {.column width="50%"}
+![](../results/pathways_analysis/07_ordered_heatmap.png)
+:::
+:::::
+
+- **651** pathways were significantly enriched using ordered enrichment, compared with **97** identified by ORA.
+- Kidney, white adipose tissue and lung showed the highest number of significant pathways through ordered enrichment.
+- **116 pathways** were shared across multiple tissues, highlighting overlapping molecular responses to endurance training.
+- Pathway enrichment revealed both tissue-specific and shared biological responses.
 
 ## Results- Cross-tissue proteomic response
 
