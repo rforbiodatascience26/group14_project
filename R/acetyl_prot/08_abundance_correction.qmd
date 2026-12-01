@@ -1,0 +1,400 @@
+---
+title: "08_abundance_correction"
+format:
+  html:
+    embed-resources: true
+editor: visual
+author:
+  - name: Lukas Beržinis - s263503
+---
+
+A branch-off of the acetylation analysis (03 → 06/07): each site is corrected for the abundance of its protein, so the training effect reflects acetylation per protein molecule rather than the amount of protein.
+
+# 1. Setup
+
+```{r}
+bioc_packages <- c("ReactomePA", "org.Rn.eg.db", "qvalue")
+bioc_missing <- bioc_packages[
+  !sapply(bioc_packages, requireNamespace, quietly = TRUE)
+]
+if (length(bioc_missing) > 0) {
+  if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager", repos = "https://cloud.r-project.org")
+  }
+  BiocManager::install(bioc_missing, update = FALSE, ask = FALSE)
+}
+
+library(ReactomePA)
+library(org.Rn.eg.db)
+library(tidyverse)
+library(here)
+
+out_dir <- "results/acetylproteomics/abundance_corrected"
+dir.create(here(out_dir, "enrichment"), recursive = TRUE, showWarnings = FALSE)
+```
+
+# 2. Load data
+
+Acetylation sites from 03 and the uncorrected differential results from 06, for comparison.
+
+```{r}
+# Reuse the tables from 03 and 06 if they are already in the session
+if (!exists("acetyl_aug")) {
+  acetyl_aug <- read_tsv(
+    here("data", "03_dat_acetyl_aug.tsv"),
+    col_types = cols(vial_label = col_character())
+  )
+}
+
+if (!exists("diff_results_all")) {
+  diff_results_all <- read_tsv(
+    here("results", "acetylproteomics", "differential_acetyl_results.tsv"),
+    show_col_types = FALSE
+  )
+}
+```
+
+# 3. Load protein abundance
+
+Protein abundance comes from the global proteomics data (`prot-pr`) of the same samples and TMT plexes. Contaminants are removed and each sample is median-centred, as for the acetylation sites in 03.
+
+```{r}
+tissues <- c(
+  "Cortex"        = "t53-cortex",
+  "Gastrocnemius" = "t55-gastrocnemius",
+  "Heart"         = "t58-heart",
+  "Kidney"        = "t59-kidney",
+  "Lung"          = "t66-lung",
+  "Liver"         = "t68-liver",
+  "White adipose" = "t70-white-adipose"
+)
+
+read_prot_pr <- function(tissue_code) {
+  here(
+    "data", "_raw",
+    str_c("motrpac_pass1b-06_", tissue_code, "_prot-pr_ratio-results_v2.0.txt")
+  ) |>
+    read_tsv(show_col_types = FALSE)
+}
+
+protein_abundance <- tissues |>
+  map(read_prot_pr) |>
+  map(function(df) {
+    pivot_longer(
+      df,
+      cols = matches("^\\d+$"),
+      names_to = "vial_label",
+      values_to = "protein_abundance"
+    )
+  }) |>
+  bind_rows(.id = "tissue") |>
+  filter(!is_contaminant) |>
+  group_by(tissue, vial_label) |>
+  mutate(
+    protein_abundance = protein_abundance -
+      median(protein_abundance, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  dplyr::select(tissue, protein_id, vial_label, protein_abundance)
+```
+
+# 4. Correct sites for protein abundance
+
+Only Control and Training samples at 8 weeks are retained. Each site's log2 abundance minus its protein's log2 abundance in the same sample; sites whose protein is not quantified in the global data become missing.
+
+```{r}
+acetyl_8weeks_corrected <- acetyl_aug |>
+  filter(
+    study_group_timepoint %in% c("Control - 8 weeks", "Training - 8 weeks")
+  ) |>
+  mutate(
+    condition = factor(
+      study_group_timepoint,
+      levels = c("Control - 8 weeks", "Training - 8 weeks")
+    ),
+    sex = factor(sex),
+    tmt_plex = factor(tmt_plex)
+  ) |>
+  left_join(protein_abundance, by = c("tissue", "protein_id", "vial_label")) |>
+  mutate(acetylsite_abundance = acetylsite_abundance - protein_abundance)
+
+matched_sites <- acetyl_8weeks_corrected |>
+  filter(!is.na(protein_abundance)) |>
+  distinct(tissue, acetylsite_id) |>
+  nrow()
+```
+
+`r format(matched_sites, big.mark = ",")` of `r format(nrow(diff_results_all), big.mark = ",")` sites have a matching protein measurement.
+
+# 5. Differential analysis
+
+The same model as in 06: `abundance ~ condition + sex + tmt_plex` per site and tissue, BH-adjusted per tissue.
+
+```{r}
+diff_acetyl_calc <- function(data) {
+  data |>
+    group_by(acetylsite_id) |>
+    nest() |>
+    mutate(
+      model = map(
+        data,
+        possibly(
+          function(site_data) {
+            lm(
+              acetylsite_abundance ~ condition + sex + tmt_plex,
+              data = site_data
+            )
+          },
+          otherwise = NULL
+        )
+      ),
+      coefs = map(model, function(fit) {
+        if (is.null(fit)) {
+          return(c(NA_real_, NA_real_))
+        }
+        mat <- summary(fit)$coefficients
+        idx <- grep("^condition", rownames(mat))
+        if (length(idx) == 0) {
+          return(c(NA_real_, NA_real_))
+        }
+        unname(mat[idx[1], c("Estimate", "Pr(>|t|)")])
+      }),
+      log2fc = map_dbl(coefs, 1),
+      p_value = map_dbl(coefs, 2)
+    ) |>
+    ungroup() |>
+    mutate(padj = p.adjust(p_value, method = "BH")) |>
+    dplyr::select(acetylsite_id, log2fc, p_value, padj)
+}
+
+site_annotation <- acetyl_8weeks_corrected |>
+  distinct(tissue, acetylsite_id, protein_id, gene_symbol, entrez_id, ptm_id)
+
+diff_results_corrected <- acetyl_8weeks_corrected |>
+  group_by(tissue) |>
+  group_modify(function(data, key) {
+    diff_acetyl_calc(data)
+  }) |>
+  ungroup() |>
+  left_join(site_annotation, by = c("tissue", "acetylsite_id"))
+
+write_tsv(
+  diff_results_corrected,
+  here(out_dir, "differential_acetyl_results.tsv")
+)
+```
+
+# 6. Significant sites
+
+Sites are significant at FDR < 0.05.
+
+```{r}
+significant_corrected <- diff_results_corrected |>
+  filter(!is.na(padj), padj < 0.05)
+
+write_tsv(
+  significant_corrected,
+  here(out_dir, "significant_acetyl_proteins.tsv")
+)
+
+significant_summary_corrected <- significant_corrected |>
+  group_by(tissue) |>
+  summarise(
+    significant_sites = n(),
+    increased_sites = sum(log2fc > 0),
+    decreased_sites = sum(log2fc < 0),
+    proteins = n_distinct(protein_id),
+    .groups = "drop"
+  )
+
+significant_summary_corrected
+
+write_tsv(
+  significant_summary_corrected,
+  here(out_dir, "significant_summary.tsv")
+)
+```
+
+`r nrow(significant_corrected)` sites on `r n_distinct(significant_corrected$protein_id)` proteins are significant after correction (`r sum(significant_corrected$log2fc > 0)` increased, `r sum(significant_corrected$log2fc < 0)` decreased).
+
+# 7. Volcano plots
+
+```{r}
+volcano_plot_corrected <- diff_results_corrected |>
+  filter(!is.na(padj)) |>
+  mutate(
+    direction = case_when(
+      padj < 0.05 & log2fc > 0 ~ "Up",
+      padj < 0.05 & log2fc < 0 ~ "Down",
+      .default = "Not significant"
+    )
+  ) |>
+  ggplot(aes(x = log2fc, y = -log10(padj), color = direction)) +
+  geom_point(alpha = 0.6) +
+  facet_wrap(~tissue) +
+  scale_color_manual(
+    values = c("Up" = "red", "Down" = "blue", "Not significant" = "grey")
+  ) +
+  theme_bw() +
+  labs(
+    title = "Differential acetylproteomics, abundance corrected",
+    x = "log2FC (Training vs Control)",
+    y = "-log10(FDR)",
+    color = "Acetylation"
+  )
+
+ggsave(
+  here(out_dir, "volcano_plots.png"), volcano_plot_corrected,
+  width = 12, height = 8, dpi = 300
+)
+
+volcano_plot_corrected
+```
+
+# 8. Shared vs tissue-specific proteins
+
+```{r}
+shared_proteins_corrected <- significant_corrected |>
+  filter(!is.na(protein_id)) |>
+  distinct(tissue, protein_id, gene_symbol) |>
+  group_by(protein_id, gene_symbol) |>
+  summarise(
+    n_tissues = n(),
+    tissues = str_c(sort(tissue), collapse = ", "),
+    .groups = "drop"
+  ) |>
+  arrange(desc(n_tissues))
+
+write_tsv(shared_proteins_corrected, here(out_dir, "shared_proteins.tsv"))
+
+shared_proteins_corrected |>
+  filter(n_tissues > 1)
+```
+
+`r sum(shared_proteins_corrected$n_tissues > 1)` proteins are significant in more than one tissue after correction.
+
+# 9. Pathway enrichment
+
+Reactome over-representation analysis per tissue, as in 07; background = proteins with a tested site in that tissue.
+
+```{r}
+file_name <- function(prefix, tissue_name, ext) {
+  str_c(prefix, "_", str_replace_all(tissue_name, " ", "_"), ".", ext)
+}
+
+entrez_ids <- function(sites) {
+  sites |>
+    filter(!is.na(entrez_id)) |>
+    pull(entrez_id) |>
+    unique() |>
+    as.character()
+}
+
+enrichment_corrected <- list()
+
+for (t in unique(significant_corrected$tissue)) {
+  genes <- entrez_ids(filter(significant_corrected, tissue == t))
+  background <- entrez_ids(
+    filter(diff_results_corrected, tissue == t, !is.na(padj))
+  )
+
+  enrichment_corrected[[t]] <- enrichPathway(
+    gene = genes,
+    universe = background,
+    organism = "rat",
+    pAdjustMethod = "BH",
+    pvalueCutoff = 0.05,
+    readable = TRUE
+  )
+
+  enrichment_table <- as.data.frame(enrichment_corrected[[t]])
+  write_tsv(
+    enrichment_table,
+    here(out_dir, "enrichment", file_name("enrichment", t, "tsv"))
+  )
+
+  if (nrow(enrichment_table) > 0) {
+    ggsave(
+      here(out_dir, "enrichment", file_name("enrichment", t, "png")),
+      dotplot(enrichment_corrected[[t]], showCategory = 15) +
+        ggtitle(paste("Functional enrichment, abundance corrected -", t)),
+      width = 9,
+      height = 7,
+      dpi = 300
+    )
+  }
+}
+
+map_int(enrichment_corrected, function(x) {
+  nrow(as.data.frame(x))
+})
+```
+
+# 10. Comparison with the uncorrected analysis
+
+```{r}
+comparison <- diff_results_all |>
+  dplyr::select(tissue, acetylsite_id, gene_symbol, log2fc, padj) |>
+  inner_join(
+    diff_results_corrected |>
+      dplyr::select(tissue, acetylsite_id, log2fc, padj),
+    by = c("tissue", "acetylsite_id"),
+    suffix = c("_uncorrected", "_corrected")
+  ) |>
+  mutate(
+    status = case_when(
+      padj_uncorrected < 0.05 & padj_corrected < 0.05 ~ "Both",
+      padj_uncorrected < 0.05 ~ "Uncorrected only",
+      padj_corrected < 0.05 ~ "Corrected only",
+      .default = "Neither"
+    )
+  )
+
+comparison_summary <- comparison |>
+  group_by(tissue) |>
+  summarise(
+    significant_uncorrected = sum(padj_uncorrected < 0.05, na.rm = TRUE),
+    significant_corrected = sum(padj_corrected < 0.05, na.rm = TRUE),
+    significant_both = sum(status == "Both"),
+    log2fc_correlation = cor(
+      log2fc_uncorrected, log2fc_corrected,
+      use = "complete.obs"
+    ),
+    .groups = "drop"
+  )
+
+comparison_summary
+
+write_tsv(comparison_summary, here(out_dir, "comparison_summary.tsv"))
+
+p_comparison <- comparison |>
+  filter(!is.na(padj_uncorrected), !is.na(padj_corrected)) |>
+  ggplot(aes(x = log2fc_uncorrected, y = log2fc_corrected, color = status)) +
+  geom_point(alpha = 0.5, size = 1) +
+  geom_abline(linetype = "dashed") +
+  facet_wrap(~tissue) +
+  scale_color_manual(
+    values = c(
+      "Both" = "purple",
+      "Uncorrected only" = "red",
+      "Corrected only" = "blue",
+      "Neither" = "grey"
+    )
+  ) +
+  theme_bw() +
+  labs(
+    title = "Training effect before and after abundance correction",
+    x = "log2FC (uncorrected)",
+    y = "log2FC (abundance corrected)",
+    color = "Significant"
+  )
+
+ggsave(
+  here(out_dir, "comparison.png"), p_comparison,
+  width = 12, height = 8, dpi = 300
+)
+
+p_comparison
+```
+
+`r sum(comparison_summary$significant_both)` of `r sum(comparison_summary$significant_uncorrected)` uncorrected significant sites remain significant after correction; `r sum(comparison$status == "Corrected only")` sites become significant only after correction.

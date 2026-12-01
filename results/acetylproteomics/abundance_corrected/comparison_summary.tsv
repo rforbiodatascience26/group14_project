@@ -1,0 +1,8 @@
+tissue	significant_uncorrected	significant_corrected	significant_both	log2fc_correlation
+Cortex	1	0	0	0.8405145463313297
+Gastrocnemius	2	0	0	0.7501362852987331
+Heart	133	59	36	0.787886464240399
+Kidney	1	0	0	0.8762108701580967
+Liver	996	324	219	0.7139726959295875
+Lung	0	0	0	0.9319415615139914
+White adipose	9	0	0	0.5653192119761233
